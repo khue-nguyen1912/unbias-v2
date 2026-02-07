@@ -10,6 +10,7 @@ export default function App() {
   const [showSignup, setShowSignup] = useState(false);
   const [showLogin, setShowLogin] = useState(true); // show login first by default
 
+  
   // Check for existing session on mount
   useEffect(() => {
     const token = localStorage.getItem('token');

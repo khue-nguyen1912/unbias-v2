@@ -3,7 +3,7 @@ import { TextEditor } from './TextEditor';
 import { SuggestionsSidebar } from './SuggestionsSidebar';
 import { WritingStats } from './WritingStats';
 import { EditorHeader } from './EditorHeader';
-import { User, GrammarIssue, TextAnalysis, textAPI, authAPI } from '../services/api';
+import { User, GrammarIssue, TextAnalysis, authAPI, textAPI } from '../services/api';
 import { toast } from 'sonner';
 
 interface EditorWorkspaceProps {
@@ -16,23 +16,32 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
   const [analysis, setAnalysis] = useState<TextAnalysis | null>(null);
   const [ignoredIssues, setIgnoredIssues] = useState<Set<string>>(new Set());
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Debounced text analysis
+  const handleAnalyze = async (textToAnalyze: string) => {
+    if (!textToAnalyze.trim()) return;
+    
+    setIsLoading(true);
+    try {
+      // Use the centralized textAPI which points at API_BASE_URL (port 8001 by default)
+      const analysisResult = await textAPI.analyzeText(textToAnalyze);
+      setAnalysis(analysisResult);
+    } catch (error) {
+      console.error("Connection failed:", error);
+      toast.error("Could not connect to Python backend. Is it running?");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!text.trim()) {
       setAnalysis(null);
       return;
     }
-
-    const timeoutId = setTimeout(async () => {
-      try {
-        const result = await textAPI.analyzeText(text);
-        setAnalysis(result);
-      } catch (error) {
-        console.error('Analysis failed:', error);
-      }
-    }, 1000); // Analyze after 1 second of no typing
-
+    const timeoutId = setTimeout(() => {
+      handleAnalyze(text);
+    }, 1200); 
     return () => clearTimeout(timeoutId);
   }, [text]);
 
@@ -41,12 +50,11 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
   ) || [];
 
   const handleApplySuggestion = useCallback((issue: GrammarIssue) => {
-    const before = text.substring(0, issue.startIndex);
-    const after = text.substring(issue.endIndex);
-    const newText = before + issue.suggestion + after;
+    // Basic replacement for the demo
+    const newText = text.replace(issue.message.match(/"([^"]+)"/)?.[1] || "", issue.suggestion);
     setText(newText);
     setIgnoredIssues(prev => new Set([...prev, issue.id]));
-    toast.success('Suggestion applied');
+    toast.success('Bias neutralized!');
   }, [text]);
 
   const handleIgnoreSuggestion = useCallback((issueId: string) => {
@@ -59,7 +67,6 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
       toast.error('Cannot save empty document');
       return;
     }
-
     setIsSaving(true);
     try {
       const title = text.split('\n')[0].substring(0, 50) || 'Untitled Document';
@@ -73,11 +80,13 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
   };
 
   const handleLogout = async () => {
-    await authAPI.logout();
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    onLogout();
-    toast.success('Logged out successfully');
+    try {
+      await authAPI.logout();
+      onLogout();
+      toast.success('Logged out successfully');
+    } catch (error) {
+      onLogout(); 
+    }
   };
 
   return (
@@ -86,7 +95,7 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
         user={user}
         onLogout={handleLogout}
         onSave={handleSave}
-        isSaving={isSaving}
+        isSaving={isSaving || isLoading}
       />
       
       <div className="flex-1 overflow-hidden">
@@ -99,6 +108,7 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
                 issues={filteredIssues}
               />
             </div>
+            {/* WritingStats now uses the flat structure we defined */}
             <div className="lg:hidden">
               <WritingStats analysis={analysis} />
             </div>
@@ -106,7 +116,15 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
           
           <div className="hidden lg:flex flex-col gap-4 min-h-0">
             <WritingStats analysis={analysis} />
-            <div className="flex-1 min-h-0">
+            <div className="flex-1 min-h-0 relative">
+              {isLoading && (
+                <div className="absolute inset-0 bg-white/50 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl">
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <p className="text-xs font-medium text-primary">Scanning for bias...</p>
+                  </div>
+                </div>
+              )}
               <SuggestionsSidebar
                 issues={filteredIssues}
                 onApplySuggestion={handleApplySuggestion}
@@ -116,17 +134,6 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
           </div>
         </div>
       </div>
-
-      {/* Mobile suggestions - shown as overlay */}
-      {filteredIssues.length > 0 && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 max-h-[50vh] bg-white border-t shadow-lg">
-          <SuggestionsSidebar
-            issues={filteredIssues}
-            onApplySuggestion={handleApplySuggestion}
-            onIgnoreSuggestion={handleIgnoreSuggestion}
-          />
-        </div>
-      )}
     </div>
   );
 }

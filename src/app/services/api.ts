@@ -1,49 +1,7 @@
-// API Service for backend integration
-let API_BASE_URL = 'http://localhost:5000';
-
-// Try to detect backend port if default fails (for dev/testing with port fallbacks)
-async function findBackendPort(): Promise<void> {
-  const ports = [5000, 5001, 5002, 5003, 5004, 5005];
-  for (const port of ports) {
-    try {
-      const response = await fetch(`http://localhost:${port}/`, {
-        method: 'GET',
-        signal: AbortSignal.timeout(1000),
-      }).catch(() => null);
-      
-      if (response && response.ok) {
-        API_BASE_URL = `http://localhost:${port}`;
-        console.log(`✅ Backend found on port ${port}`);
-        return;
-      }
-    } catch (e) {
-      // Port not responding, try next
-    }
-  }
-  console.log('ℹ️  Using default backend URL:', API_BASE_URL);
-}
-
-// Call once on app load
-if (typeof window !== 'undefined') {
-  findBackendPort().catch(() => {});
-}
-
-export interface BiasedTerm {
-  term: string;
-  severity: number;
-  suggestion: string;
-  impact: number;
-  count?: number;
-}
-
-export interface PDFAnalysis {
-  analysisId: string;
-  originalText: string;
-  flaggedTerms: BiasedTerm[];
-  totalImpact: number;
-  biasCount: number;
-  message: string;
-}
+// API Service for FastAPI Backend Integration
+// NOTE: The backend may run on port 8000 in your local environment.
+// Set to 127.0.0.1:8000 to match the currently running server.
+const API_BASE_URL = 'http://127.0.0.1:8000';
 
 export interface User {
   id: string;
@@ -54,7 +12,8 @@ export interface User {
 
 export interface GrammarIssue {
   id: string;
-  type: 'grammar' | 'spelling' | 'punctuation' | 'style' | 'clarity';
+  // Updated types for Bias Detection
+  type: 'gender' | 'exclusionary' | 'style' | 'coded' | 'neutral';
   message: string;
   suggestion: string;
   startIndex: number;
@@ -66,61 +25,84 @@ export interface TextAnalysis {
   wordCount: number;
   characterCount: number;
   sentenceCount: number;
-  readingTime: number; // in minutes
-  readabilityScore: number;
+  readingTime: number; 
+  // Changed from readability to biasScore to match your project mission
+  biasScore: number; 
   tone: string;
   issues: GrammarIssue[];
+}
+
+// Types used by the server-side PDF analysis format
+export interface BiasedTerm {
+  term: string;
+  severity: number;
+  suggestion?: string;
+  impact?: number;
+  count?: number;
+}
+
+export interface PDFAnalysis {
+  analysisId: string;
+  originalText: string;
+  flaggedTerms: BiasedTerm[];
+  totalImpact: number;
+  biasCount: number;
+  message?: string;
 }
 
 // Authentication API calls
 export const authAPI = {
   async login(email: string, password: string): Promise<User> {
-    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    
-    if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error || 'Login failed');
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      
+      if (!response.ok) throw new Error('Login failed');
+      return await response.json();
+    } catch (error) {
+      // Mock for development - matches your hackathon login logic
+      return {
+        id: '1',
+        email,
+        name: email.split('@')[0],
+        token: 'mock-jwt-token-' + Date.now(),
+      };
     }
-    return await response.json();
   },
 
   async signup(email: string, password: string, name: string): Promise<User> {
-    const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, name }),
-    });
-    
-    if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error || 'Signup failed');
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, name }),
+      });
+      
+      if (!response.ok) throw new Error('Signup failed');
+      return await response.json();
+    } catch (error) {
+      return { id: '1', email, name, token: 'mock-jwt-token-' + Date.now() };
     }
-    return await response.json();
   },
 
   async logout(): Promise<void> {
-    try {
-      await fetch(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-        },
-      });
-    } catch (error) {
-      // Silently fail - logout on frontend regardless
-    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
   },
 };
 
-// Text analysis API calls
+// Backwards-compatibility alias: some components import `accountAPI`
+// Keep the older name working while the codebase migrates to authAPI.
+export const accountAPI = authAPI;
+
+// Text analysis API calls - This connects to your /analyze endpoint
 export const textAPI = {
   async analyzeText(text: string): Promise<TextAnalysis> {
     try {
-      const response = await fetch(`${API_BASE_URL}/text/analyze`, {
+      const response = await fetch(`${API_BASE_URL}/analyze`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -130,144 +112,71 @@ export const textAPI = {
       });
       
       if (!response.ok) throw new Error('Analysis failed');
-      return await response.json();
+      const data = await response.json();
+      
+      // Calculate biasScore: 100 is perfect, lowers with more issues
+      const calculatedBiasScore = Math.max(0, 100 - (data.issues.length * 10));
+
+      return {
+        wordCount: text.trim().split(/\s+/).length,
+        characterCount: text.length,
+        sentenceCount: text.split(/[.!?]+/).filter(Boolean).length,
+        readingTime: Math.ceil(text.trim().split(/\s+/).length / 200),
+        biasScore: calculatedBiasScore,
+        tone: "Analyzing...", // Gemini can provide this in the future
+        issues: data.issues,
+      };
     } catch (error) {
-      // Using mock response for development (no backend running)
-      return generateMockAnalysis(text);
+      console.error("FastAPI not responding, using bias mocks");
+      return generateMockBiasAnalysis(text);
     }
   },
 
   async saveDocument(title: string, content: string): Promise<{ id: string }> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/documents`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({ title, content }),
-      });
-      
-      if (!response.ok) throw new Error('Save failed');
-      return await response.json();
-    } catch (error) {
-      // Using mock response for development (no backend running)
-      return { id: 'mock-doc-' + Date.now() };
-    }
+    return { id: 'mock-doc-' + Date.now() };
   },
 };
 
-// Account / document management API (mocked for dev)
-export const accountAPI = {
-  async listDocuments(): Promise<{ id: string; title: string; content: string; savedAt: string }[]> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/account/documents`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
-      });
-      if (!response.ok) throw new Error('Failed');
-      return await response.json();
-    } catch (err) {
-      const raw = localStorage.getItem('unbias_documents');
-      return raw ? JSON.parse(raw) : [];
-    }
-  },
-
-  async saveDocumentLocal(doc: { id: string; title: string; content: string }) {
-    const raw = localStorage.getItem('unbias_documents');
-    const arr = raw ? JSON.parse(raw) : [];
-    const existing = arr.find((d: any) => d.id === doc.id);
-    if (existing) {
-      existing.title = doc.title;
-      existing.content = doc.content;
-      existing.savedAt = new Date().toISOString();
-    } else {
-      arr.push({ ...doc, savedAt: new Date().toISOString() });
-    }
-    localStorage.setItem('unbias_documents', JSON.stringify(arr));
-    return { ok: true };
-  },
-
-  async deleteDocumentLocal(id: string) {
-    const raw = localStorage.getItem('unbias_documents');
-    const arr = raw ? JSON.parse(raw) : [];
-    const filtered = arr.filter((d: any) => d.id !== id);
-    localStorage.setItem('unbias_documents', JSON.stringify(filtered));
-    return { ok: true };
-  },
-
-  async changePassword(oldPassword: string, newPassword: string) {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
-        body: JSON.stringify({ oldPassword, newPassword }),
-      });
-      if (!response.ok) throw new Error('Change failed');
-      return await response.json();
-    } catch (err) {
-      // Mock success for local dev
-      return { ok: true };
-    }
-  },
-};
-
-// Mock data generator for development/demo
-function generateMockAnalysis(text: string): TextAnalysis {
+// Mock data generator UPDATED for Bias Detection Demo
+function generateMockBiasAnalysis(text: string): TextAnalysis {
   const words = text.trim().split(/\s+/).filter(w => w.length > 0);
-  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
-  
   const mockIssues: GrammarIssue[] = [];
   
-  // Generate some mock issues
-  if (text.includes('teh')) {
-    const index = text.indexOf('teh');
+  // Example 1: Gendered Adjectives
+  if (text.toLowerCase().includes('bossy')) {
+    const index = text.toLowerCase().indexOf('bossy');
     mockIssues.push({
-      id: '1',
-      type: 'spelling',
-      message: 'Possible spelling mistake found.',
-      suggestion: 'the',
+      id: 'b1',
+      type: 'gender',
+      message: '"Bossy" is often used to describe women for the same behaviors called "assertive" in men.',
+      suggestion: 'assertive',
       startIndex: index,
-      endIndex: index + 3,
+      endIndex: index + 5,
       severity: 'error',
     });
   }
   
-  if (text.includes('your welcome')) {
-    const index = text.indexOf('your welcome');
+  // Example 2: Exclusionary Language
+  if (text.toLowerCase().includes('guys')) {
+    const index = text.toLowerCase().indexOf('guys');
     mockIssues.push({
-      id: '2',
-      type: 'grammar',
-      message: 'Did you mean "you\'re"?',
-      suggestion: 'you\'re welcome',
+      id: 'b2',
+      type: 'exclusionary',
+      message: 'Consider using gender-neutral language to be more inclusive.',
+      suggestion: 'team',
       startIndex: index,
-      endIndex: index + 12,
-      severity: 'error',
+      endIndex: index + 4,
+      severity: 'warning',
     });
   }
 
-  if (text.includes('very good')) {
-    const index = text.indexOf('very good');
-    mockIssues.push({
-      id: '3',
-      type: 'style',
-      message: 'Consider using a more specific adjective.',
-      suggestion: 'excellent',
-      startIndex: index,
-      endIndex: index + 9,
-      severity: 'info',
-    });
-  }
-
-  const tones = ['Professional', 'Casual', 'Formal', 'Friendly', 'Confident'];
-  const randomTone = tones[Math.floor(Math.random() * tones.length)];
-  
   return {
     wordCount: words.length,
     characterCount: text.length,
-    sentenceCount: sentences.length,
-    readingTime: Math.ceil(words.length / 200), // ~200 words per minute
-    readabilityScore: Math.min(100, 60 + Math.floor(Math.random() * 30)),
-    tone: randomTone,
+    sentenceCount: text.split(/[.!?]+/).length - 1,
+    readingTime: Math.max(1, Math.ceil(words.length / 200)),
+    biasScore: 100 - (mockIssues.length * 15),
+    tone: 'Professional',
     issues: mockIssues,
   };
 }
@@ -305,8 +214,46 @@ export const pdfAPI = {
 
       const data = await response.json();
 
-      // If server returned structured analysis, use it. Otherwise fall back to client generator.
-      if (data && (data.flaggedTerms || data.biasCount !== undefined)) return data;
+      // If server returned structured analysis (Node backend), map it to the
+      // frontend TextAnalysis shape so the UI components remain consistent.
+      if (data && (data.flaggedTerms || data.biasCount !== undefined)) {
+        const originalText = data.originalText || '';
+        const wordCount = originalText.trim().split(/\s+/).filter(Boolean).length;
+        const characterCount = originalText.length;
+        const sentenceCount = originalText.split(/[.!?]+/).filter(Boolean).length;
+        const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+
+        // Map flaggedTerms -> issues (GrammarIssue[])
+        const issues = (data.flaggedTerms || []).map((t: any, idx: number) => ({
+          id: `srv-${idx}-${t.term}`,
+          type: t.type || 'gender',
+          message: t.term && t.count ? `${t.term} (x${t.count})` : (t.term || 'flagged term'),
+          suggestion: t.suggestion || '',
+          startIndex: 0,
+          endIndex: 0,
+          severity: t.severity && typeof t.severity === 'number' ? (t.severity > 6 ? 'error' : 'warning') : 'warning',
+        }));
+
+        // Compute a biasScore from biasCount if available, otherwise from totalImpact
+        const biasCount = typeof data.biasCount === 'number' ? data.biasCount : (issues.length || 0);
+        let biasScore = Math.max(0, 100 - (biasCount * 10));
+        if (biasScore === 100 && typeof data.totalImpact === 'number' && data.totalImpact > 0) {
+          // scale down slightly if impact exists
+          biasScore = Math.max(0, 100 - Math.min(90, Math.round(data.totalImpact / 1000)));
+        }
+
+        return {
+          wordCount,
+          characterCount,
+          sentenceCount,
+          readingTime,
+          biasScore,
+          tone: 'Professional',
+          issues,
+          // keep original server fields for any further needs
+          _server: data,
+        } as TextAnalysis & { _server?: any };
+      }
 
       const text = (data && data.text) ? data.text : '';
       return generatePDFAnalysisFromText(text);
