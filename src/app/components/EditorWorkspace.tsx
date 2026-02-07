@@ -18,22 +18,24 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Core Analysis Logic connecting to FastAPI port 8001
   const handleAnalyze = async (textToAnalyze: string) => {
     if (!textToAnalyze.trim()) return;
     
     setIsLoading(true);
     try {
-      // Use the centralized textAPI which points at API_BASE_URL (port 8001 by default)
+      // Calls textAPI.analyzeText which uses the Gemini-powered /analyze endpoint
       const analysisResult = await textAPI.analyzeText(textToAnalyze);
       setAnalysis(analysisResult);
     } catch (error) {
-      console.error("Connection failed:", error);
-      toast.error("Could not connect to Python backend. Is it running?");
+      console.error("Backend Connection Error:", error);
+      toast.error("Could not connect to the Python backend. Ensure it is running on port 8001.");
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Debounced Effect to prevent excessive API calls while typing
   useEffect(() => {
     if (!text.trim()) {
       setAnalysis(null);
@@ -49,12 +51,22 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
     (issue) => !ignoredIssues.has(issue.id)
   ) || [];
 
+  // Logic to replace biased words with neutral alternatives
   const handleApplySuggestion = useCallback((issue: GrammarIssue) => {
-    // Basic replacement for the demo
-    const newText = text.replace(issue.message.match(/"([^"]+)"/)?.[1] || "", issue.suggestion);
-    setText(newText);
-    setIgnoredIssues(prev => new Set([...prev, issue.id]));
-    toast.success('Bias neutralized!');
+    // Search for the biased word in the text based on indices or content
+    // Gemini typically flags words like 'bossy' or 'aggressive'
+    const wordToReplace = issue.message.match(/'([^']+)'/)?.[1] || 
+                         issue.message.match(/"([^"]+)"/)?.[1];
+    
+    if (wordToReplace && text.includes(wordToReplace)) {
+      const newText = text.replace(wordToReplace, issue.suggestion);
+      setText(newText);
+      setIgnoredIssues(prev => new Set([...prev, issue.id]));
+      toast.success('Bias neutralized!');
+    } else {
+      // Fallback if regex fails to find the target word
+      toast.error('Could not auto-apply. Please replace the word manually.');
+    }
   }, [text]);
 
   const handleIgnoreSuggestion = useCallback((issueId: string) => {
@@ -108,7 +120,6 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
                 issues={filteredIssues}
               />
             </div>
-            {/* WritingStats now uses the flat structure we defined */}
             <div className="lg:hidden">
               <WritingStats analysis={analysis} />
             </div>
@@ -121,7 +132,7 @@ export function EditorWorkspace({ user, onLogout }: EditorWorkspaceProps) {
                 <div className="absolute inset-0 bg-white/50 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl">
                   <div className="flex flex-col items-center gap-2">
                     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    <p className="text-xs font-medium text-primary">Scanning for bias...</p>
+                    <p className="text-xs font-medium text-primary">Analyzing wealth gap risk...</p>
                   </div>
                 </div>
               )}

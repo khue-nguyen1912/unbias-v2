@@ -95,7 +95,7 @@ const User = require('./models/User');
 const jwt = require('jsonwebtoken');
 
 // Optional dev fallback for auth when MongoDB is unavailable
-const ALLOW_MOCK_AUTH = process.env.ALLOW_MOCK_AUTH === 'true';
+const ALLOW_MOCK_AUTH = process.env.ALLOW_MOCK_AUTH === 'false';
 const MOCK_USERS = {
 	'annie@example.com': { id: '1', name: 'Annie', password: 'password123' },
 	'alice@example.com': { id: '2', name: 'Alice', password: 'password123' },

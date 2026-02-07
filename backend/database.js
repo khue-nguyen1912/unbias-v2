@@ -3,7 +3,14 @@ require('dotenv').config();
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI, {
+    // If no MongoDB URI is provided in env, skip connecting in dev.
+    const mongoUri = process.env.MONGODB_URI;
+    if (!mongoUri) {
+      console.warn('⚠️ process.env.MONGODB_URI not set — skipping MongoDB connect (development mode)');
+      return;
+    }
+
+    await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 30000,
       socketTimeoutMS: 45000,
       connectTimeoutMS: 30000,
