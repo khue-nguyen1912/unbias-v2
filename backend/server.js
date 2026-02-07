@@ -94,7 +94,8 @@ app.get('/', (req, res) => {
 const User = require('./models/User');
 const jwt = require('jsonwebtoken');
 
-// Development mode: allow mock authentication when MongoDB is unavailable
+// Optional dev fallback for auth when MongoDB is unavailable
+const ALLOW_MOCK_AUTH = process.env.ALLOW_MOCK_AUTH === 'true';
 const MOCK_USERS = {
 	'annie@example.com': { id: '1', name: 'Annie', password: 'password123' },
 	'alice@example.com': { id: '2', name: 'Alice', password: 'password123' },
@@ -113,6 +114,15 @@ app.post('/api/auth/signup', async (req, res) => {
 		}
 
 		const emailLower = email.toLowerCase();
+
+		if (!isMongoDConnected()) {
+			if (!ALLOW_MOCK_AUTH) {
+				return res.status(503).json({ error: 'Database unavailable. Please try again shortly.' });
+			}
+			console.log('MongoDB not connected, using mock signup');
+		} else {
+			console.log('Using MongoDB for signup');
+		}
 
 		// Try MongoDB first if connected
 		if (isMongoDConnected()) {
@@ -142,31 +152,31 @@ app.post('/api/auth/signup', async (req, res) => {
 				console.warn('MongoDB operation failed, trying mock signup:', dbErr && dbErr.message);
 				// Fall through to mock mode
 			}
-		} else {
-			console.log('MongoDB not connected, using mock signup');
 		}
 
-		// Fallback: Mock signup for development
-		if (MOCK_USERS[emailLower]) {
-			return res.status(409).json({ error: 'User already exists' });
+		if (ALLOW_MOCK_AUTH) {
+			if (MOCK_USERS[emailLower]) {
+				return res.status(409).json({ error: 'User already exists' });
+			}
+
+			const newMockUserId = String(Object.keys(MOCK_USERS).length + 1);
+			MOCK_USERS[emailLower] = { id: newMockUserId, name, password };
+
+			const token = jwt.sign(
+				{ userId: newMockUserId, email: emailLower },
+				process.env.JWT_SECRET || 'secret',
+				{ expiresIn: '7d' }
+			);
+
+			return res.status(201).json({
+				id: newMockUserId,
+				email: emailLower,
+				name,
+				token,
+			});
 		}
 
-		// Add to mock users
-		const newMockUserId = String(Object.keys(MOCK_USERS).length + 1);
-		MOCK_USERS[emailLower] = { id: newMockUserId, name, password };
-
-		const token = jwt.sign(
-			{ userId: newMockUserId, email: emailLower },
-			process.env.JWT_SECRET || 'secret',
-			{ expiresIn: '7d' }
-		);
-
-		return res.status(201).json({
-			id: newMockUserId,
-			email: emailLower,
-			name,
-			token,
-		});
+		return res.status(503).json({ error: 'Database unavailable. Please try again shortly.' });
 	} catch (err) {
 		console.error('/api/auth/signup error', err && (err.stack || err.message || err));
 		res.status(500).json({ error: err && err.message ? err.message : 'Signup failed' });
@@ -182,6 +192,15 @@ app.post('/api/auth/login', async (req, res) => {
 		}
 
 		const emailLower = email.toLowerCase();
+
+		if (!isMongoDConnected()) {
+			if (!ALLOW_MOCK_AUTH) {
+				return res.status(503).json({ error: 'Database unavailable. Please try again shortly.' });
+			}
+			console.log('MongoDB not connected, using mock authentication');
+		} else {
+			console.log('Using MongoDB for login');
+		}
 
 		// Try MongoDB first if connected
 		if (isMongoDConnected()) {
@@ -219,25 +238,24 @@ app.post('/api/auth/login', async (req, res) => {
 				console.warn('MongoDB query failed, trying mock auth:', dbErr && dbErr.message);
 				// Fall through to mock auth below
 			}
-		} else {
-			console.log('MongoDB not connected, using mock authentication');
 		}
 
-		// Fallback: Mock authentication for development
-		const mockUser = MOCK_USERS[emailLower];
-		if (mockUser && mockUser.password === password) {
-			const token = jwt.sign(
-				{ userId: mockUser.id, email: emailLower },
-				process.env.JWT_SECRET || 'secret',
-				{ expiresIn: '7d' }
-			);
+		if (ALLOW_MOCK_AUTH) {
+			const mockUser = MOCK_USERS[emailLower];
+			if (mockUser && mockUser.password === password) {
+				const token = jwt.sign(
+					{ userId: mockUser.id, email: emailLower },
+					process.env.JWT_SECRET || 'secret',
+					{ expiresIn: '7d' }
+				);
 
-			return res.json({
-				id: mockUser.id,
-				email: emailLower,
-				name: mockUser.name,
-				token,
-			});
+				return res.json({
+					id: mockUser.id,
+					email: emailLower,
+					name: mockUser.name,
+					token,
+				});
+			}
 		}
 
 		return res.status(401).json({ error: 'Invalid email or password' });
