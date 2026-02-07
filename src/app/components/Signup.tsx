@@ -64,7 +64,7 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-purple-300 rounded-2xl shadow-lg mb-4">
             <Sparkles className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-3xl font-serif text-foreground mb-2">WriteAssist</h1>
+          <h1 className="text-3xl font-serif text-foreground mb-2">unbias.</h1>
           <p className="text-sm text-muted-foreground">Elevate your writing with AI</p>
         </div>
 
@@ -188,7 +188,7 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
 
         {/* Footer */}
         <div className="mt-6 text-center text-xs text-muted-foreground">
-          © 2024 WriteAssist. Professional writing assistance.
+          © 2024 unbias.. Professional writing assistance.
         </div>
       </div>
     </div>

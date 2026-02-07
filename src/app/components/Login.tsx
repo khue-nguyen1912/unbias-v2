@@ -3,6 +3,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+// @ts-ignore
 import { Loader2, Sparkles, Shield, Zap } from 'lucide-react';
 import { authAPI, User } from '../services/api';
 import { toast } from 'sonner';
@@ -51,7 +52,7 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-purple-300 rounded-2xl shadow-lg mb-4">
             <Sparkles className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-3xl font-serif text-foreground mb-2">WriteAssist</h1>
+          <h1 className="text-3xl font-serif text-foreground mb-2">unbias.</h1>
           <p className="text-sm text-muted-foreground">Elevate your writing with AI</p>
         </div>
 
@@ -155,7 +156,7 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
 
         {/* Footer */}
         <div className="mt-6 text-center text-xs text-muted-foreground">
-          © 2024 WriteAssist. Professional writing assistance.
+          © 2024 unbias.. Professional writing assistance.
         </div>
       </div>
     </div>

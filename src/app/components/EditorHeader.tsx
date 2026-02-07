@@ -26,7 +26,7 @@ export function EditorHeader({ user, onLogout, onSave, isSaving }: EditorHeaderP
             <FileText className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-serif text-foreground tracking-wide">WriteAssist</h1>
+            <h1 className="text-xl font-serif text-foreground tracking-wide">unbias.</h1>
             <p className="text-xs text-muted-foreground">Professional Editor</p>
           </div>
         </div>

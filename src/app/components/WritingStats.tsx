@@ -1,4 +1,6 @@
+// @ts-ignore
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+// @ts-ignore
 import { FileText, Target, Clock, BarChart3, TrendingUp, Award } from 'lucide-react';
 import { TextAnalysis } from '../services/api';
 

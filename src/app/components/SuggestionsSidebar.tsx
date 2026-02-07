@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+// @ts-ignore
 import { CheckCircle, AlertCircle, AlertTriangle, Info, Sparkles } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Button } from './ui/button';
