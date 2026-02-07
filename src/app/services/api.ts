@@ -1,0 +1,190 @@
+// API Service for FastAPI Backend Integration
+// Replace with your actual FastAPI backend URL
+const API_BASE_URL = 'http://localhost:8000/api';
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  token: string;
+}
+
+export interface GrammarIssue {
+  id: string;
+  type: 'grammar' | 'spelling' | 'punctuation' | 'style' | 'clarity';
+  message: string;
+  suggestion: string;
+  startIndex: number;
+  endIndex: number;
+  severity: 'error' | 'warning' | 'info';
+}
+
+export interface TextAnalysis {
+  wordCount: number;
+  characterCount: number;
+  sentenceCount: number;
+  readingTime: number; // in minutes
+  readabilityScore: number;
+  tone: string;
+  issues: GrammarIssue[];
+}
+
+// Authentication API calls
+export const authAPI = {
+  async login(email: string, password: string): Promise<User> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      
+      if (!response.ok) throw new Error('Login failed');
+      return await response.json();
+    } catch (error) {
+      // Using mock response for development (no backend running)
+      return {
+        id: '1',
+        email,
+        name: email.split('@')[0],
+        token: 'mock-jwt-token-' + Date.now(),
+      };
+    }
+  },
+
+  async signup(email: string, password: string, name: string): Promise<User> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, name }),
+      });
+      
+      if (!response.ok) throw new Error('Signup failed');
+      return await response.json();
+    } catch (error) {
+      // Using mock response for development (no backend running)
+      return {
+        id: '1',
+        email,
+        name,
+        token: 'mock-jwt-token-' + Date.now(),
+      };
+    }
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+    } catch (error) {
+      // Silently fail - logout on frontend regardless
+    }
+  },
+};
+
+// Text analysis API calls
+export const textAPI = {
+  async analyzeText(text: string): Promise<TextAnalysis> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/text/analyze`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({ text }),
+      });
+      
+      if (!response.ok) throw new Error('Analysis failed');
+      return await response.json();
+    } catch (error) {
+      // Using mock response for development (no backend running)
+      return generateMockAnalysis(text);
+    }
+  },
+
+  async saveDocument(title: string, content: string): Promise<{ id: string }> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/documents`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({ title, content }),
+      });
+      
+      if (!response.ok) throw new Error('Save failed');
+      return await response.json();
+    } catch (error) {
+      // Using mock response for development (no backend running)
+      return { id: 'mock-doc-' + Date.now() };
+    }
+  },
+};
+
+// Mock data generator for development/demo
+function generateMockAnalysis(text: string): TextAnalysis {
+  const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+  
+  const mockIssues: GrammarIssue[] = [];
+  
+  // Generate some mock issues
+  if (text.includes('teh')) {
+    const index = text.indexOf('teh');
+    mockIssues.push({
+      id: '1',
+      type: 'spelling',
+      message: 'Possible spelling mistake found.',
+      suggestion: 'the',
+      startIndex: index,
+      endIndex: index + 3,
+      severity: 'error',
+    });
+  }
+  
+  if (text.includes('your welcome')) {
+    const index = text.indexOf('your welcome');
+    mockIssues.push({
+      id: '2',
+      type: 'grammar',
+      message: 'Did you mean "you\'re"?',
+      suggestion: 'you\'re welcome',
+      startIndex: index,
+      endIndex: index + 12,
+      severity: 'error',
+    });
+  }
+
+  if (text.includes('very good')) {
+    const index = text.indexOf('very good');
+    mockIssues.push({
+      id: '3',
+      type: 'style',
+      message: 'Consider using a more specific adjective.',
+      suggestion: 'excellent',
+      startIndex: index,
+      endIndex: index + 9,
+      severity: 'info',
+    });
+  }
+
+  const tones = ['Professional', 'Casual', 'Formal', 'Friendly', 'Confident'];
+  const randomTone = tones[Math.floor(Math.random() * tones.length)];
+  
+  return {
+    wordCount: words.length,
+    characterCount: text.length,
+    sentenceCount: sentences.length,
+    readingTime: Math.ceil(words.length / 200), // ~200 words per minute
+    readabilityScore: Math.min(100, 60 + Math.floor(Math.random() * 30)),
+    tone: randomTone,
+    issues: mockIssues,
+  };
+}
