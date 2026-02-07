@@ -27,7 +27,7 @@ export function EditorHeader({ user, onLogout, onSave, isSaving }: EditorHeaderP
           </div>
           <div>
             <h1 className="text-xl font-serif text-foreground tracking-wide">unbias.</h1>
-            <p className="text-xs text-muted-foreground">Professional Editor</p>
+            <p className="text-xs text-muted-foreground">Employee Evaluation Editor</p>
           </div>
         </div>
 
