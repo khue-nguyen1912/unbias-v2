@@ -66,7 +66,7 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
             <Sparkles className="h-8 w-8 text-white" />
           </div>
           <h1 className="text-3xl font-serif text-foreground mb-2">unbias.</h1>
-          <p className="text-sm text-muted-foreground">Elevate your writing with AI</p>
+          <p className="text-sm text-muted-foreground">Remove bias from evaluations with AI</p>
         </div>
 
         <Card className="shadow-xl border-pink-100 backdrop-blur-sm bg-white/95">
