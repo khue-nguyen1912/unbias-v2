@@ -1,15 +1,14 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Login } from './components/Login';
 import { Signup } from './components/Signup';
-import Home from './components/Home';
-import { EditorWorkspace } from './components/EditorWorkspace';
+const Home = lazy(() => import('./components/Home'));
 import { User } from './services/api';
 import { Toaster } from './components/ui/sonner';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [showSignup, setShowSignup] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+  const [showLogin, setShowLogin] = useState(true); // show login first by default
 
   // Check for existing session on mount
   useEffect(() => {
@@ -19,6 +18,7 @@ export default function App() {
     if (token && storedUser) {
       try {
         setUser(JSON.parse(storedUser));
+        setShowLogin(false);
       } catch (error) {
         console.error('Failed to parse stored user:', error);
         localStorage.removeItem('token');
@@ -29,18 +29,26 @@ export default function App() {
 
   const handleLogin = (loggedInUser: User) => {
     setUser(loggedInUser);
+    setShowLogin(false);
+    setShowSignup(false);
   };
 
   const handleSignup = (signedUpUser: User) => {
     setUser(signedUpUser);
+    setShowSignup(false);
+    setShowLogin(false);
   };
 
   const handleLogout = () => {
+    // clear session and show login
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setUser(null);
+    setShowLogin(true);
   };
 
   if (!user) {
-    // Show landing/home with optional full-screen auth modals
+    // Force users to authenticate first (show login or signup)
     if (showSignup) {
       return (
         <>
@@ -50,26 +58,20 @@ export default function App() {
       );
     }
 
-    if (showLogin) {
-      return (
-        <>
-          <Login onLogin={handleLogin} onSwitchToSignup={() => { setShowLogin(false); setShowSignup(true); }} />
-          <Toaster />
-        </>
-      );
-    }
-
     return (
       <>
-        <Home onOpenLogin={() => setShowLogin(true)} onOpenSignup={() => setShowSignup(true)} />
+        <Login onLogin={handleLogin} onSwitchToSignup={() => { setShowLogin(false); setShowSignup(true); }} />
         <Toaster />
       </>
     );
   }
 
+  // Authenticated: show the main screen (upload/analyze)
   return (
     <>
-      <EditorWorkspace user={user} onLogout={handleLogout} />
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading…</div>}>
+        <Home user={user!} onLogout={handleLogout} />
+      </Suspense>
       <Toaster />
     </>
   );
