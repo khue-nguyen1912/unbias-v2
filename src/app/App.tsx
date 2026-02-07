@@ -1,6 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Login } from './components/Login';
 import { Signup } from './components/Signup';
+import { Landing } from './components/Landing';
 const Home = lazy(() => import('./components/Home'));
 import { User } from './services/api';
 import { Toaster } from './components/ui/sonner';
@@ -8,35 +9,31 @@ import { Toaster } from './components/ui/sonner';
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [showSignup, setShowSignup] = useState(false);
-  const [showLogin, setShowLogin] = useState(true); // show login first by default
+  const [showLogin, setShowLogin] = useState(false);
+  const [showLanding, setShowLanding] = useState(true);
 
-  // Check for existing session on mount
+  // Always start without a current user on app load.
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
-    
-    if (token && storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-        setShowLogin(false);
-      } catch (error) {
-        console.error('Failed to parse stored user:', error);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-      }
-    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+    setShowLogin(false);
+    setShowSignup(false);
+    setShowLanding(true);
   }, []);
 
   const handleLogin = (loggedInUser: User) => {
     setUser(loggedInUser);
     setShowLogin(false);
     setShowSignup(false);
+    setShowLanding(false);
   };
 
   const handleSignup = (signedUpUser: User) => {
     setUser(signedUpUser);
     setShowSignup(false);
     setShowLogin(false);
+    setShowLanding(false);
   };
 
   const handleLogout = () => {
@@ -44,11 +41,25 @@ export default function App() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
-    setShowLogin(true);
+    setShowLogin(false);
+    setShowSignup(false);
+    setShowLanding(true);
   };
 
   if (!user) {
-    // Force users to authenticate first (show login or signup)
+    if (showLanding) {
+      return (
+        <>
+          <Landing
+            onLoginClick={() => { setShowLanding(false); setShowLogin(true); setShowSignup(false); }}
+            onSignupClick={() => { setShowLanding(false); setShowSignup(true); setShowLogin(false); }}
+          />
+          <Toaster />
+        </>
+      );
+    }
+
+    // Force users to authenticate (show login or signup)
     if (showSignup) {
       return (
         <>
@@ -60,7 +71,11 @@ export default function App() {
 
     return (
       <>
-        <Login onLogin={handleLogin} onSwitchToSignup={() => { setShowLogin(false); setShowSignup(true); }} />
+        <Login
+          onLogin={handleLogin}
+          onSwitchToSignup={() => { setShowLogin(false); setShowSignup(true); }}
+          onBackToLanding={() => { setShowLogin(false); setShowSignup(false); setShowLanding(true); }}
+        />
         <Toaster />
       </>
     );
