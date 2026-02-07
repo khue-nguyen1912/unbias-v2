@@ -73,7 +73,7 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
           <CardHeader className="space-y-1 text-center pb-6">
             <CardTitle className="text-2xl font-serif text-foreground">Create Your Account</CardTitle>
             <CardDescription className="text-base">
-              Join thousands of writers improving their craft
+              Join thousands of employers improving their evaluations
             </CardDescription>
           </CardHeader>
           <CardContent>
