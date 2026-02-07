@@ -7,7 +7,10 @@ const connectDB = async () => {
     console.log('✅ MongoDB Atlas Connected Successfully!');
   } catch (error) {
     console.error('❌ MongoDB Connection Error:', error);
-    process.exit(1);
+    // In development, don't exit the process — allow the server to start
+    // and handle missing DB gracefully. Remove the next line if you want
+    // the process to quit on DB connection errors in production.
+    // process.exit(1);
   }
 };
 
