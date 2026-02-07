@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { Button } from './ui/button';
 import { User } from '../services/api';
+import { accountAPI } from '../services/api';
+import AccountPanel from './AccountPanel';
 
 interface HomeProps {
   user: User;
@@ -29,6 +31,7 @@ export default function Home({ user, onLogout }: HomeProps) {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [extractedText, setExtractedText] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -107,7 +110,7 @@ export default function Home({ user, onLogout }: HomeProps) {
 
             {menuOpen && (
               <div className="absolute right-0 mt-2 w-44 bg-white rounded shadow p-2 border border-gray-100">
-                <button className="w-full text-left px-2 py-2 text-sm text-muted-foreground">Account</button>
+                <button onClick={() => { setAccountOpen(true); setMenuOpen(false); }} className="w-full text-left px-2 py-2 text-sm">Account</button>
                 <button
                   onClick={() => { setMenuOpen(false); onLogout && onLogout(); }}
                   className="w-full text-left px-2 py-2 text-sm text-destructive"
@@ -253,6 +256,9 @@ export default function Home({ user, onLogout }: HomeProps) {
           </div>
         </section>
       </main>
+      {accountOpen && (
+        <AccountPanel onClose={() => setAccountOpen(false)} />
+      )}
     </div>
   );
 }

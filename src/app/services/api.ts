@@ -128,6 +128,60 @@ export const textAPI = {
   },
 };
 
+// Account / document management API (mocked for dev)
+export const accountAPI = {
+  async listDocuments(): Promise<{ id: string; title: string; content: string; savedAt: string }[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/account/documents`, {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+      });
+      if (!response.ok) throw new Error('Failed');
+      return await response.json();
+    } catch (err) {
+      const raw = localStorage.getItem('unbias_documents');
+      return raw ? JSON.parse(raw) : [];
+    }
+  },
+
+  async saveDocumentLocal(doc: { id: string; title: string; content: string }) {
+    const raw = localStorage.getItem('unbias_documents');
+    const arr = raw ? JSON.parse(raw) : [];
+    const existing = arr.find((d: any) => d.id === doc.id);
+    if (existing) {
+      existing.title = doc.title;
+      existing.content = doc.content;
+      existing.savedAt = new Date().toISOString();
+    } else {
+      arr.push({ ...doc, savedAt: new Date().toISOString() });
+    }
+    localStorage.setItem('unbias_documents', JSON.stringify(arr));
+    return { ok: true };
+  },
+
+  async deleteDocumentLocal(id: string) {
+    const raw = localStorage.getItem('unbias_documents');
+    const arr = raw ? JSON.parse(raw) : [];
+    const filtered = arr.filter((d: any) => d.id !== id);
+    localStorage.setItem('unbias_documents', JSON.stringify(filtered));
+    return { ok: true };
+  },
+
+  async changePassword(oldPassword: string, newPassword: string) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+        body: JSON.stringify({ oldPassword, newPassword }),
+      });
+      if (!response.ok) throw new Error('Change failed');
+      return await response.json();
+    } catch (err) {
+      // Mock success for local dev
+      return { ok: true };
+    }
+  },
+};
+
 // Mock data generator for development/demo
 function generateMockAnalysis(text: string): TextAnalysis {
   const words = text.trim().split(/\s+/).filter(w => w.length > 0);
