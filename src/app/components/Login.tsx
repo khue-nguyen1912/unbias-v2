@@ -30,9 +30,10 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
       localStorage.setItem('user', JSON.stringify(user));
       onLogin(user);
       toast.success('Logged in successfully!');
-    } catch (err) {
-      setError('Invalid email or password');
-      toast.error('Invalid email or password');
+    } catch (err: any) {
+      const errorMsg = err?.message || 'Invalid email or password';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }

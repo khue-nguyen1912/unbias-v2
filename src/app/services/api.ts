@@ -1,6 +1,49 @@
-// API Service for FastAPI Backend Integration
-// Replace with your actual FastAPI backend URL
-const API_BASE_URL = 'http://localhost:8000/api';
+// API Service for backend integration
+let API_BASE_URL = 'http://localhost:5000';
+
+// Try to detect backend port if default fails (for dev/testing with port fallbacks)
+async function findBackendPort(): Promise<void> {
+  const ports = [5000, 5001, 5002, 5003, 5004, 5005];
+  for (const port of ports) {
+    try {
+      const response = await fetch(`http://localhost:${port}/`, {
+        method: 'GET',
+        signal: AbortSignal.timeout(1000),
+      }).catch(() => null);
+      
+      if (response && response.ok) {
+        API_BASE_URL = `http://localhost:${port}`;
+        console.log(`✅ Backend found on port ${port}`);
+        return;
+      }
+    } catch (e) {
+      // Port not responding, try next
+    }
+  }
+  console.log('ℹ️  Using default backend URL:', API_BASE_URL);
+}
+
+// Call once on app load
+if (typeof window !== 'undefined') {
+  findBackendPort().catch(() => {});
+}
+
+export interface BiasedTerm {
+  term: string;
+  severity: number;
+  suggestion: string;
+  impact: number;
+  count?: number;
+}
+
+export interface PDFAnalysis {
+  analysisId: string;
+  originalText: string;
+  flaggedTerms: BiasedTerm[];
+  totalImpact: number;
+  biasCount: number;
+  message: string;
+}
 
 export interface User {
   id: string;
@@ -32,45 +75,31 @@ export interface TextAnalysis {
 // Authentication API calls
 export const authAPI = {
   async login(email: string, password: string): Promise<User> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      
-      if (!response.ok) throw new Error('Login failed');
-      return await response.json();
-    } catch (error) {
-      // Using mock response for development (no backend running)
-      return {
-        id: '1',
-        email,
-        name: email.split('@')[0],
-        token: 'mock-jwt-token-' + Date.now(),
-      };
+    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error || 'Login failed');
     }
+    return await response.json();
   },
 
   async signup(email: string, password: string, name: string): Promise<User> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name }),
-      });
-      
-      if (!response.ok) throw new Error('Signup failed');
-      return await response.json();
-    } catch (error) {
-      // Using mock response for development (no backend running)
-      return {
-        id: '1',
-        email,
-        name,
-        token: 'mock-jwt-token-' + Date.now(),
-      };
+    const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, name }),
+    });
+    
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error || 'Signup failed');
     }
+    return await response.json();
   },
 
   async logout(): Promise<void> {
@@ -187,4 +216,146 @@ function generateMockAnalysis(text: string): TextAnalysis {
     tone: randomTone,
     issues: mockIssues,
   };
+}
+
+// PDF Analysis API calls
+export const pdfAPI = {
+  async analyzePDF(file: File): Promise<any> {
+    try {
+      // The backend accepts the uploaded PDF under field name `file`
+      // at POST /api/parse-pdf. We then produce a structured analysis
+      // object from the returned text (fallback analysis lives here
+      // for when backend doesn't provide full analysis).
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const user = localStorage.getItem('user');
+      const userId = user ? (JSON.parse(user) as User).id : undefined;
+
+      const headers: Record<string, string> = {};
+      const token = localStorage.getItem('token');
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      if (userId) headers['x-user-id'] = String(userId);
+
+      // Use server-side analyze endpoint which persists the analysis
+      const response = await fetch(`${API_BASE_URL}/api/analyze`, {
+        method: 'POST',
+        headers,
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const err = await response.text();
+        throw new Error(err || 'Analysis failed');
+      }
+
+      const data = await response.json();
+
+      // If server returned structured analysis, use it. Otherwise fall back to client generator.
+      if (data && (data.flaggedTerms || data.biasCount !== undefined)) return data;
+
+      const text = (data && data.text) ? data.text : '';
+      return generatePDFAnalysisFromText(text);
+    } catch (error) {
+      console.error('PDF analysis error:', error);
+      throw error;
+    }
+  },
+
+  async getHistory(): Promise<any[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/analyses`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+      
+      if (!response.ok) throw new Error('Failed to fetch history');
+      
+      const data = await response.json();
+      return data.analyses || [];
+    } catch (error) {
+      console.error('Error fetching history:', error);
+      return [];
+    }
+  },
+
+  async getStats(): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/stats`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+      
+      if (!response.ok) throw new Error('Failed to fetch stats');
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+      return {
+        totalAnalyses: 0,
+        totalImpact: 0,
+        totalBiasedTerms: 0,
+        averageImpactPerReview: 0,
+      };
+    }
+  },
+};
+
+// --- Client-side PDF analysis helper (fallback) ---
+const DEFAULT_BIASED_TERMS: Array<{
+  term: string;
+  suggestion: string;
+  baseSeverity: number; // 1-10
+  impactPerOccurrence: number; // dollars (simple heuristic)
+}> = [
+  { term: 'aggressive', suggestion: 'assertive', baseSeverity: 7, impactPerOccurrence: 2500 },
+  { term: 'emotional', suggestion: 'expresses strong feelings', baseSeverity: 6, impactPerOccurrence: 2000 },
+  { term: 'difficult', suggestion: 'challenging', baseSeverity: 6, impactPerOccurrence: 1800 },
+  { term: 'stubborn', suggestion: 'resolute', baseSeverity: 5, impactPerOccurrence: 1500 },
+  { term: 'abrasive', suggestion: 'direct', baseSeverity: 7, impactPerOccurrence: 2200 },
+];
+
+function generatePDFAnalysisFromText(text: string): PDFAnalysis {
+  const lower = (text || '').toLowerCase();
+  const flaggedTerms: BiasedTerm[] = [];
+
+  let totalImpact = 0;
+  let biasCount = 0;
+
+  for (const t of DEFAULT_BIASED_TERMS) {
+    const re = new RegExp(`\\b${escapeRegExp(t.term)}\\b`, 'gi');
+    const matches = lower.match(re) || [];
+    const count = matches.length;
+    if (count > 0) {
+      const impact = Math.round(t.impactPerOccurrence * count);
+      flaggedTerms.push({
+        term: t.term,
+        severity: Math.min(10, t.baseSeverity),
+        suggestion: t.suggestion,
+        impact,
+        count,
+      });
+      totalImpact += impact;
+      biasCount += count;
+    }
+  }
+
+  // Fallback: estimate word count-based review length
+  const wordCount = (text || '').trim().split(/\s+/).filter(Boolean).length;
+
+  return {
+    analysisId: 'local-' + Date.now(),
+    originalText: text || '',
+    flaggedTerms,
+    totalImpact,
+    biasCount,
+    message: flaggedTerms.length === 0 ? 'No biased terms detected' : `Detected ${biasCount} biased term(s)`,
+  };
+}
+
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

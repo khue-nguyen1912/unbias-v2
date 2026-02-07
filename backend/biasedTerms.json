@@ -1,0 +1,7 @@
+[
+  { "term": "aggressive", "suggestion": "assertive", "baseSeverity": 7, "impactPerOccurrence": 2500 },
+  { "term": "emotional", "suggestion": "expresses strong feelings", "baseSeverity": 6, "impactPerOccurrence": 2000 },
+  { "term": "difficult", "suggestion": "challenging", "baseSeverity": 6, "impactPerOccurrence": 1800 },
+  { "term": "stubborn", "suggestion": "resolute", "baseSeverity": 5, "impactPerOccurrence": 1500 },
+  { "term": "abrasive", "suggestion": "direct", "baseSeverity": 7, "impactPerOccurrence": 2200 }
+]

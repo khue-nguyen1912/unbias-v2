@@ -11,6 +11,9 @@ interface TextEditorProps {
 export function TextEditor({ value, onChange, issues }: TextEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [highlightedHTML, setHighlightedHTML] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [filename, setFilename] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   useEffect(() => {
     // Create highlighted version of text with issues underlined
@@ -70,18 +73,87 @@ export function TextEditor({ value, onChange, issues }: TextEditorProps) {
           dangerouslySetInnerHTML={{ __html: highlightedHTML }}
         />
         
-        {/* Textarea */}
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={handleTextChange}
-          onScroll={syncScroll}
-          placeholder="Begin your masterpiece here... ✨"
-          className="absolute inset-0 w-full h-full p-6 pt-16 bg-transparent resize-none focus:outline-none font-mono text-base leading-relaxed text-foreground placeholder:text-muted-foreground/30 placeholder:italic"
-          style={{
-            caretColor: '#c89ab8',
-          }}
-        />
+        {/* PDF Upload */}
+        <div className="absolute inset-0 w-full h-full p-6 pt-16 bg-transparent flex flex-col">
+          <label className="mb-3 text-sm text-muted-foreground">Upload a PDF performance review to scan</label>
+          <div className="flex items-center gap-3">
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setSelectedFile(file);
+                setFilename(file?.name ?? null);
+              }}
+              className="file-input"
+            />
+
+            {filename && (
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium">{filename}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!selectedFile) return;
+                    setUploading(true);
+                    try {
+                      const form = new FormData();
+                      form.append('file', selectedFile);
+                      const resp = await fetch('/api/analyze', { method: 'POST', body: form });
+                      const json = await resp.json().catch(() => ({}));
+                      if (resp.ok) {
+                        // The analyze endpoint returns structured analysis with originalText
+                        const extracted = (json && typeof json.originalText === 'string') ? json.originalText : '';
+                        onChange(extracted);
+                        if (!extracted) {
+                          // Likely a scanned PDF with no selectable text
+                          alert('Upload completed but no selectable text was found in the PDF. Try a different PDF or use an OCR scan.');
+                        }
+                        // Clear selected file after successful upload
+                        setSelectedFile(null);
+                      } else {
+                        console.error('PDF parse failed', json);
+                        const errMsg = (json && (json.error || json.message)) ? (json.error || json.message) : `Status ${resp.status}`;
+                        alert(`Failed to parse PDF: ${errMsg}`);
+                      }
+                    } catch (err) {
+                      console.error(err);
+                      alert('Network error while uploading PDF');
+                    } finally {
+                      setUploading(false);
+                    }
+                  }}
+                  className="px-3 py-1 text-sm bg-emerald-500 hover:bg-emerald-600 text-white rounded-md shadow-sm"
+                >
+                  {uploading ? (
+                    <span className="inline-flex items-center gap-2">
+                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                      </svg>
+                      Uploading...
+                    </span>
+                  ) : (
+                    'Upload for Review'
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex-1 overflow-auto">
+            {/* Show extracted text in a transparent textarea so highlight layer still lines up */}
+            <textarea
+              ref={textareaRef}
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              onScroll={syncScroll}
+              placeholder="Begin your masterpiece here... ✨"
+              className="w-full h-full bg-transparent resize-none focus:outline-none font-mono text-base leading-relaxed text-foreground placeholder:text-muted-foreground/30 placeholder:italic"
+              style={{ caretColor: '#c89ab8' }}
+            />
+          </div>
+        </div>
       </div>
     </Card>
   );

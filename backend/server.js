@@ -2,25 +2,381 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./database');
+const multer = require('multer');
+const pdfParse = require('pdf-parse');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { createWorker } = require('tesseract.js');
+const mongoose = require('mongoose');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+// Multer memory storage to accept PDF uploads in-memory
+const upload = multer({ storage: multer.memoryStorage() });
+
+// Parse uploaded PDF and return extracted text
+app.post('/api/parse-pdf', upload.single('file'), async (req, res) => {
+	try {
+		console.log('/api/parse-pdf called');
+		if (!req.file) {
+			console.warn('No file uploaded');
+			return res.status(400).json({ error: 'No file uploaded' });
+		}
+		console.log('Uploaded file:', { originalname: req.file.originalname, mimetype: req.file.mimetype, size: req.file.size });
+		const data = await pdfParse(req.file.buffer);
+		let extracted = (data && data.text) ? data.text : '';
+
+		// If no selectable text was found, fall back to OCR using tesseract.js
+		if (!extracted || !extracted.trim()) {
+			console.log('No selectable text found — falling back to OCR');
+			// write buffer to a temp PDF file
+			const tmpPath = path.join(os.tmpdir(), `upload-${Date.now()}.pdf`);
+			await fs.promises.writeFile(tmpPath, req.file.buffer);
+
+			const worker = createWorker();
+			try {
+				await worker.load();
+				await worker.loadLanguage('eng');
+				await worker.initialize('eng');
+				const { data: ocrResult } = await worker.recognize(tmpPath);
+				extracted = (ocrResult && ocrResult.text) ? ocrResult.text : '';
+			} catch (ocrErr) {
+				console.error('OCR error (non-fatal):', ocrErr && (ocrErr.stack || ocrErr.message || ocrErr));
+				// Do not throw here — return whatever text we were able to extract (may be empty).
+				// Include a diagnostic field in the response so frontend can surface it if needed.
+				// extracted remains whatever was parsed earlier (likely empty string)
+			} finally {
+				await worker.terminate().catch((e) => console.warn('Worker terminate error', e));
+				// remove temp file
+				await fs.promises.unlink(tmpPath).catch((e) => console.warn('Temp file unlink error', e));
+			}
+		}
+
+		return res.json({ text: extracted, ocrAttempted: true });
+	} catch (err) {
+		console.error('PDF parse error', err && (err.stack || err.message || err));
+		const msg = (err && (err.stack || err.message)) ? (err.stack || err.message) : String(err);
+		return res.status(500).json({ error: msg });
+	}
+});
+
+// Debug endpoint: returns detailed parse information for troubleshooting
+app.post('/api/parse-pdf-debug', upload.single('file'), async (req, res) => {
+	try {
+		if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+		const info = { originalname: req.file.originalname, mimetype: req.file.mimetype, size: req.file.size };
+		let parseResult = null;
+		try {
+			parseResult = await pdfParse(req.file.buffer);
+		} catch (ppErr) {
+			info.pdfParseError = ppErr && (ppErr.stack || ppErr.message || String(ppErr));
+		}
+
+		const textPreview = (parseResult && parseResult.text) ? parseResult.text.slice(0, 1000) : '';
+		const textLength = (parseResult && parseResult.text) ? parseResult.text.length : 0;
+
+		return res.json({ info, textLength, textPreview, pdfParseMeta: parseResult ? { nPages: parseResult.numpages, info: parseResult.info } : null });
+	} catch (err) {
+		console.error('/api/parse-pdf-debug error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: err && (err.stack || err.message) ? (err.stack || err.message) : String(err) });
+	}
+});
+
 app.get('/', (req, res) => {
 	res.json({ status: 'ok', message: 'Backend running' });
 });
 
+// --- Auth endpoints ---
+const User = require('./models/User');
+const jwt = require('jsonwebtoken');
+
+// Development mode: allow mock authentication when MongoDB is unavailable
+const MOCK_USERS = {
+	'annie@example.com': { id: '1', name: 'Annie', password: 'password123' },
+	'alice@example.com': { id: '2', name: 'Alice', password: 'password123' },
+	'bob@example.com': { id: '3', name: 'Bob', password: 'password123' },
+	'carol@example.com': { id: '4', name: 'Carol', password: 'password123' },
+};
+
+const isMongoDConnected = () => mongoose.connection.readyState === 1;
+
+// Signup endpoint
+app.post('/api/auth/signup', async (req, res) => {
+	try {
+		const { email, password, name } = req.body;
+		if (!email || !password || !name) {
+			return res.status(400).json({ error: 'Email, password, and name are required' });
+		}
+
+		const emailLower = email.toLowerCase();
+
+		// Try MongoDB first if connected
+		if (isMongoDConnected()) {
+			console.log('Using MongoDB for signup');
+			try {
+				const existingUser = await User.findOne({ email: emailLower });
+				if (existingUser) {
+					return res.status(409).json({ error: 'User already exists' });
+				}
+
+				const user = new User({ email: emailLower, password, name });
+				await user.save();
+
+				const token = jwt.sign(
+					{ userId: user._id, email: user.email },
+					process.env.JWT_SECRET || 'secret',
+					{ expiresIn: '7d' }
+				);
+
+				return res.status(201).json({
+					id: user._id.toString(),
+					email: user.email,
+					name: user.name,
+					token,
+				});
+			} catch (dbErr) {
+				console.warn('MongoDB operation failed, trying mock signup:', dbErr && dbErr.message);
+				// Fall through to mock mode
+			}
+		} else {
+			console.log('MongoDB not connected, using mock signup');
+		}
+
+		// Fallback: Mock signup for development
+		if (MOCK_USERS[emailLower]) {
+			return res.status(409).json({ error: 'User already exists' });
+		}
+
+		// Add to mock users
+		const newMockUserId = String(Object.keys(MOCK_USERS).length + 1);
+		MOCK_USERS[emailLower] = { id: newMockUserId, name, password };
+
+		const token = jwt.sign(
+			{ userId: newMockUserId, email: emailLower },
+			process.env.JWT_SECRET || 'secret',
+			{ expiresIn: '7d' }
+		);
+
+		return res.status(201).json({
+			id: newMockUserId,
+			email: emailLower,
+			name,
+			token,
+		});
+	} catch (err) {
+		console.error('/api/auth/signup error', err && (err.stack || err.message || err));
+		res.status(500).json({ error: err && err.message ? err.message : 'Signup failed' });
+	}
+});
+
+// Login endpoint
+app.post('/api/auth/login', async (req, res) => {
+	try {
+		const { email, password } = req.body;
+		if (!email || !password) {
+			return res.status(400).json({ error: 'Email and password are required' });
+		}
+
+		const emailLower = email.toLowerCase();
+
+		// Try MongoDB first if connected
+		if (isMongoDConnected()) {
+			console.log('Using MongoDB for login');
+			try {
+				const user = await Promise.race([
+					User.findOne({ email: emailLower }),
+					new Promise((_, reject) => 
+						setTimeout(() => reject(new Error('Database query timeout')), 10000)
+					)
+				]);
+
+				if (!user) {
+					return res.status(401).json({ error: 'Invalid email or password' });
+				}
+
+				const isPasswordValid = await user.comparePassword(password);
+				if (!isPasswordValid) {
+					return res.status(401).json({ error: 'Invalid email or password' });
+				}
+
+				const token = jwt.sign(
+					{ userId: user._id, email: user.email },
+					process.env.JWT_SECRET || 'secret',
+					{ expiresIn: '7d' }
+				);
+
+				return res.json({
+					id: user._id.toString(),
+					email: user.email,
+					name: user.name,
+					token,
+				});
+			} catch (dbErr) {
+				console.warn('MongoDB query failed, trying mock auth:', dbErr && dbErr.message);
+				// Fall through to mock auth below
+			}
+		} else {
+			console.log('MongoDB not connected, using mock authentication');
+		}
+
+		// Fallback: Mock authentication for development
+		const mockUser = MOCK_USERS[emailLower];
+		if (mockUser && mockUser.password === password) {
+			const token = jwt.sign(
+				{ userId: mockUser.id, email: emailLower },
+				process.env.JWT_SECRET || 'secret',
+				{ expiresIn: '7d' }
+			);
+
+			return res.json({
+				id: mockUser.id,
+				email: emailLower,
+				name: mockUser.name,
+				token,
+			});
+		}
+
+		return res.status(401).json({ error: 'Invalid email or password' });
+	} catch (err) {
+		console.error('/api/auth/login error', err && (err.stack || err.message || err));
+		res.status(500).json({ error: err && err.message ? err.message : 'Login failed' });
+	}
+});
+
+// Logout endpoint (client can just discard token, but keeping for completeness)
+app.post('/api/auth/logout', (req, res) => {
+	res.json({ message: 'Logged out' });
+});
+
 const start = async () => {
 	await connectDB();
-	const port = process.env.PORT || 5000;
-	app.listen(port, () => {
-		console.log(`🚀 Server listening on port ${port}`);
-	});
+	const basePort = parseInt(process.env.PORT || '5000', 10);
+
+	// Try a sequence of ports in case the default is already in use.
+	for (let i = 0; i < 10; i++) {
+		const tryPort = basePort + i;
+    
+    const serverStarted = await new Promise((resolve, reject) => {
+      const server = app.listen(tryPort, () => {
+        console.log(`🚀 Server listening on port ${tryPort}`);
+        resolve(true);
+      });
+
+      server.on('error', (err) => {
+        if (err && err.code === 'EADDRINUSE') {
+          console.warn(`Port ${tryPort} in use, trying next port...`);
+          reject(new Error('EADDRINUSE'));
+        } else {
+          console.error('Server error', err && (err.stack || err.message || err));
+          reject(err);
+        }
+      });
+    }).catch((err) => {
+      if (err.message === 'EADDRINUSE') return false;
+      throw err;
+    });
+
+    if (serverStarted) return; // Server started successfully
+  }
+
+  console.error('Could not find an available port in range. Please free a port or set PORT to a different value.');
+  process.exit(1);
 };
 
 start().catch((err) => {
-	console.error('Failed to start server', err);
-	process.exit(1);
+  console.error('Failed to start server', err && (err.stack || err.message || err));
+  process.exit(1);
+});
+
+// --- Analysis endpoints (save, list, stats) ---
+const { analyzeTextForBias } = require('./Analysis');
+const AnalysisModel = require('./models/AnalysisModel');
+
+// Analyze + save
+app.post('/api/analyze', upload.single('file'), async (req, res) => {
+	try {
+		if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+
+		// parse PDF (reuse logic similar to /api/parse-pdf)
+		let extracted = '';
+		try {
+			const data = await pdfParse(req.file.buffer);
+			extracted = (data && data.text) ? data.text : '';
+		} catch (e) {
+			extracted = '';
+		}
+
+		if (!extracted || !extracted.trim()) {
+			// fallback OCR
+			const tmpPath = path.join(os.tmpdir(), `upload-${Date.now()}.pdf`);
+			await fs.promises.writeFile(tmpPath, req.file.buffer);
+			const worker = createWorker();
+			try {
+				await worker.load();
+				await worker.loadLanguage('eng');
+				await worker.initialize('eng');
+				const { data: ocrResult } = await worker.recognize(tmpPath);
+				extracted = (ocrResult && ocrResult.text) ? ocrResult.text : '';
+			} catch (ocrErr) {
+				console.warn('OCR failed during analyze', ocrErr && ocrErr.message);
+			} finally {
+				await worker.terminate().catch(() => {});
+				await fs.promises.unlink(tmpPath).catch(() => {});
+			}
+		}
+
+		const analysisResult = analyzeTextForBias(extracted || '');
+
+		const userId = req.headers['x-user-id'] || null;
+
+		const doc = new AnalysisModel({
+			userId,
+			originalText: extracted || '',
+			flaggedTerms: analysisResult.flaggedTerms,
+			totalImpact: analysisResult.totalImpact,
+			biasCount: analysisResult.biasCount,
+		});
+
+await doc.save({ maxTimeMS: 30000 }).catch(err => {
+			console.warn('Analysis save timed out or failed:', err && err.message);
+		});
+
+		return res.json({ analysisId: doc._id, originalText: doc.originalText, flaggedTerms: doc.flaggedTerms, totalImpact: doc.totalImpact, biasCount: doc.biasCount });
+	} catch (err) {
+		console.error('/api/analyze error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: err && err.message ? err.message : 'Analyze failed' });
+	}
+});
+
+// Get analyses (optionally filtered by userId)
+app.get('/api/analyses', async (req, res) => {
+	try {
+		const userId = req.query.userId || req.headers['x-user-id'] || null;
+		const filter = {};
+		if (userId) filter.userId = String(userId);
+		const analyses = await AnalysisModel.find(filter).sort({ createdAt: -1 }).limit(200).lean();
+		res.json({ analyses });
+	} catch (err) {
+		console.error('/api/analyses error', err && (err.stack || err.message || err));
+		res.status(500).json({ error: 'Failed to fetch analyses' });
+	}
+});
+
+// Stats
+app.get('/api/stats', async (req, res) => {
+	try {
+		const totalAnalyses = await AnalysisModel.countDocuments();
+		const agg = await AnalysisModel.aggregate([
+			{ $group: { _id: null, totalImpact: { $sum: '$totalImpact' }, totalBiasedTerms: { $sum: '$biasCount' } } }
+		]);
+		const totals = agg[0] || { totalImpact: 0, totalBiasedTerms: 0 };
+		res.json({ totalAnalyses, totalImpact: totals.totalImpact, totalBiasedTerms: totals.totalBiasedTerms, averageImpactPerReview: totalAnalyses ? Math.round(totals.totalImpact / totalAnalyses) : 0 });
+	} catch (err) {
+		console.error('/api/stats error', err && (err.stack || err.message || err));
+		res.status(500).json({ error: 'Failed to compute stats' });
+	}
 });

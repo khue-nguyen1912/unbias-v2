@@ -42,9 +42,10 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
       localStorage.setItem('user', JSON.stringify(user));
       onSignup(user);
       toast.success('Account created successfully!');
-    } catch (err) {
-      setError('Failed to create account. Please try again.');
-      toast.error('Failed to create account. Please try again.');
+    } catch (err: any) {
+      const errorMsg = err?.message || 'Failed to create account. Please try again.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }

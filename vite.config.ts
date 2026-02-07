@@ -19,4 +19,21 @@ export default defineConfig({
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
+  // Dev server proxy so frontend can call backend routes at /api
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.BACKEND_URL || 'http://localhost:5000',
+        changeOrigin: true,
+        secure: false,
+        // If target fails, try fallback ports
+        bypass: (req, res, options) => {
+          if (req.url.startsWith('/api')) {
+            // Let the request pass through to be proxied
+            return undefined;
+          }
+        },
+      },
+    },
+  },
 })

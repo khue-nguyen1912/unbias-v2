@@ -11,18 +11,10 @@ export default function App() {
 
   // Check for existing session on mount
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
-    
-    if (token && storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (error) {
-        console.error('Failed to parse stored user:', error);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-      }
-    }
+    // Always clear localStorage to show login first on app start
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
   }, []);
 
   const handleLogin = (loggedInUser: User) => {
