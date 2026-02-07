@@ -144,7 +144,7 @@ export default function Home({ user, onLogout }: HomeProps) {
 
           <div>
             <div className="bg-white rounded-3xl shadow-xl p-6 border border-pink-50">
-              <div className="text-sm text-muted-foreground">Upload a PDF review</div>
+              <div className="text-sm text-muted-foreground">Upload a PDF for review</div>
               <div
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={onDrop}
