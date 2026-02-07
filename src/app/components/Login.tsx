@@ -53,14 +53,14 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
             <Sparkles className="h-8 w-8 text-white" />
           </div>
           <h1 className="text-3xl font-serif text-foreground mb-2">unbias.</h1>
-          <p className="text-sm text-muted-foreground">Elevate your writing with AI</p>
+          <p className="text-sm text-muted-foreground">Ensure your employee evaluations are free from bias.</p>
         </div>
 
         <Card className="shadow-xl border-pink-100 backdrop-blur-sm bg-white/95">
           <CardHeader className="space-y-1 text-center pb-6">
             <CardTitle className="text-2xl font-serif text-foreground">Welcome Back</CardTitle>
             <CardDescription className="text-base">
-              Sign in to continue improving your writing
+              Sign in to continue improving your evaluations
             </CardDescription>
           </CardHeader>
           <CardContent>
