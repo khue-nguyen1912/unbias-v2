@@ -1,7 +1,8 @@
 // API Service for FastAPI Backend Integration
-// NOTE: The backend may run on port 8000 in your local environment.
-// Set to 127.0.0.1:8000 to match the currently running server.
-const API_BASE_URL = 'http://127.0.0.1:8000';
+// NOTE: During local development the Node backend runs on port 5001
+// (it will try 5000..5009). Point the frontend to the Node API by
+// default so auth and PDF endpoints (under /api/*) work.
+const API_BASE_URL = 'http://127.0.0.1:5001';
 
 export interface User {
   id: string;
@@ -63,13 +64,10 @@ export const authAPI = {
       if (!response.ok) throw new Error('Login failed');
       return await response.json();
     } catch (error) {
-      // Mock for development - matches your hackathon login logic
-      return {
-        id: '1',
-        email,
-        name: email.split('@')[0],
-        token: 'mock-jwt-token-' + Date.now(),
-      };
+      // Propagate errors so the UI can show an authentication failure.
+      // Previously we returned a mock user here which allowed login even
+      // with incorrect credentials or when the backend was unreachable.
+      throw error;
     }
   },
 
@@ -84,7 +82,8 @@ export const authAPI = {
       if (!response.ok) throw new Error('Signup failed');
       return await response.json();
     } catch (error) {
-      return { id: '1', email, name, token: 'mock-jwt-token-' + Date.now() };
+      // Propagate signup errors to the caller instead of returning a mock user.
+      throw error;
     }
   },
 
