@@ -1,6 +1,6 @@
 import { Button } from './ui/button';
 import backgroundImage from './unbiasBackground.jpg';
-import butterflyLogo from './butterflylogo.png';
+import butterflyLogo from './butterflyLogo.PNG';
 
 interface LandingProps {
   onLoginClick: () => void;
@@ -110,13 +110,11 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                       <span className="inline-flex items-center gap-2">
                         <span className="inline-flex items-center gap-1">
                           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#866FA6' }}></span>
-                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#866FA6' }}></span>
                         </span>
                         Negative feedback
                       </span>
                       <span className="inline-flex items-center gap-2">
                         <span className="inline-flex items-center gap-1">
-                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#BBAECF' }}></span>
                           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#BBAECF' }}></span>
                         </span>
                         Constructive feedback
