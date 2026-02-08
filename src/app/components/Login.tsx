@@ -4,16 +4,18 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 // @ts-ignore
-import { Loader2, Sparkles, Shield, Zap } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { authAPI, User } from '../services/api';
 import { toast } from 'sonner';
+import backgroundImage from './unbiasBackground.jpg';
 
 interface LoginProps {
   onLogin: (user: User) => void;
   onSwitchToSignup: () => void;
+  onBackToLanding: () => void;
 }
 
-export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
+export function Login({ onLogin, onSwitchToSignup, onBackToLanding }: LoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,23 +42,21 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-pink-50 to-purple-50 p-4 relative overflow-hidden">
-      {/* Decorative elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-200/20 rounded-full blur-3xl"></div>
-      </div>
+    <div
+      className="relative min-h-screen bg-cover bg-center bg-no-repeat bg-fixed text-foreground"
+      style={{ backgroundImage: `url(${backgroundImage})`, backgroundPosition: '50% 35%' }}
+    >
+      <button
+        type="button"
+        onClick={onBackToLanding}
+        className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-foreground shadow-sm transition hover:bg-white/95 cursor-pointer"
+      >
+        <span aria-hidden="true">←</span>
+        Back
+      </button>
 
-      <div className="w-full max-w-md relative z-10">
-        {/* Logo/Branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-purple-300 rounded-2xl shadow-lg mb-4">
-            <Sparkles className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-serif text-foreground mb-2">unbias.</h1>
-          <p className="text-sm text-muted-foreground">Ensure your employee evaluations are free from bias.</p>
-        </div>
-
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-3xl items-center justify-center">
+        <div className="w-full max-w-md" id="login-panel">
         <Card className="shadow-xl border-pink-100 backdrop-blur-sm bg-white/95">
           <CardHeader className="space-y-1 text-center pb-6">
             <CardTitle className="text-2xl font-serif text-foreground">Welcome Back</CardTitle>
@@ -65,7 +65,7 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5" id="login-form">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium">Email Address</Label>
                 <Input
@@ -119,35 +119,11 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
               </Button>
             </form>
 
-            {/* Features highlight */}
-            <div className="mt-8 pt-6 border-t border-pink-100">
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="space-y-2">
-                  <div className="inline-flex items-center justify-center w-10 h-10 bg-primary/10 rounded-xl">
-                    <Shield className="h-5 w-5 text-primary" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">Secure</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="inline-flex items-center justify-center w-10 h-10 bg-purple-100 rounded-xl">
-                    <Zap className="h-5 w-5 text-purple-400" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">Fast</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="inline-flex items-center justify-center w-10 h-10 bg-pink-100 rounded-xl">
-                    <Sparkles className="h-5 w-5 text-pink-400" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">Smart</p>
-                </div>
-              </div>
-            </div>
-
             <div className="mt-6 text-center text-sm text-muted-foreground">
               Don't have an account?{' '}
               <button
                 onClick={onSwitchToSignup}
-                className="text-primary hover:underline font-medium transition-colors"
+                className="text-primary hover:underline font-normal transition-colors"
               >
                 Create account
               </button>
@@ -156,9 +132,10 @@ export function Login({ onLogin, onSwitchToSignup }: LoginProps) {
         </Card>
 
         {/* Footer */}
-        <div className="mt-6 text-center text-xs text-muted-foreground">
-          © 2024 unbias.. Professional writing assistance.
+        <div className="mt-6 text-center text-xs text-white">
+          © 2024 unbias.
         </div>
+      </div>
       </div>
     </div>
   );

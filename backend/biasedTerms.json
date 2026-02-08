@@ -1,7 +1,12 @@
-[
-  { "term": "aggressive", "suggestion": "assertive", "baseSeverity": 7, "impactPerOccurrence": 2500 },
-  { "term": "emotional", "suggestion": "expresses strong feelings", "baseSeverity": 6, "impactPerOccurrence": 2000 },
-  { "term": "difficult", "suggestion": "challenging", "baseSeverity": 6, "impactPerOccurrence": 1800 },
-  { "term": "stubborn", "suggestion": "resolute", "baseSeverity": 5, "impactPerOccurrence": 1500 },
-  { "term": "abrasive", "suggestion": "direct", "baseSeverity": 7, "impactPerOccurrence": 2200 }
-]
+{
+  "bossy": { "type": "gender", "severity": "warning", "suggestion": "assertive" },
+  "emotional": { "type": "gender", "severity": "warning", "suggestion": "expressive" },
+  "hysterical": { "type": "gender", "severity": "error", "suggestion": "upset / distressed" },
+  "shrill": { "type": "gender", "severity": "warning", "suggestion": "loud / high-pitched" },
+  "timid": { "type": "gender", "severity": "warning", "suggestion": "reserved / cautious" },
+  "nagging": { "type": "gender", "severity": "warning", "suggestion": "persistent" },
+  "maternal": { "type": "gender", "severity": "warning", "suggestion": "nurturing" },
+  "weak": { "type": "style", "severity": "warning", "suggestion": "less experienced / inexperienced" },
+  "overly emotional": { "type": "gender", "severity": "warning", "suggestion": "emotional / composed" },
+  "ambitious": { "type": "gender", "severity": "warning", "suggestion": "goal-oriented" }
+}

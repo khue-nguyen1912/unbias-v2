@@ -3,16 +3,18 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Loader2, Sparkles, Shield, Zap } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { authAPI, User } from '../services/api';
 import { toast } from 'sonner';
+import backgroundImage from './unbiasBackground.jpg';
 
 interface SignupProps {
   onSignup: (user: User) => void;
   onSwitchToLogin: () => void;
+  onBack: () => void;
 }
 
-export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
+export function Signup({ onSignup, onSwitchToLogin, onBack }: SignupProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,7 +54,19 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-pink-50 to-purple-50 p-4 relative overflow-hidden">
+    <div
+      className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat bg-fixed relative overflow-hidden"
+      style={{ backgroundImage: `url(${backgroundImage})`, backgroundPosition: '50% 35%' }}
+    >
+      <button
+        type="button"
+        onClick={onBack}
+        className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-foreground shadow-sm transition hover:bg-white/95 cursor-pointer"
+      >
+        <span aria-hidden="true">←</span>
+        Back
+      </button>
+
       {/* Decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
@@ -60,15 +74,6 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
       </div>
 
       <div className="w-full max-w-md relative z-10">
-        {/* Logo/Branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-purple-300 rounded-2xl shadow-lg mb-4">
-            <Sparkles className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-serif text-foreground mb-2">unbias.</h1>
-          <p className="text-sm text-muted-foreground">Remove bias from evaluations with AI</p>
-        </div>
-
         <Card className="shadow-xl border-pink-100 backdrop-blur-sm bg-white/95">
           <CardHeader className="space-y-1 text-center pb-6">
             <CardTitle className="text-2xl font-serif text-foreground">Create Your Account</CardTitle>
@@ -150,30 +155,6 @@ export function Signup({ onSignup, onSwitchToLogin }: SignupProps) {
                 )}
               </Button>
             </form>
-
-            {/* Features highlight */}
-            <div className="mt-8 pt-6 border-t border-pink-100">
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="space-y-2">
-                  <div className="inline-flex items-center justify-center w-10 h-10 bg-primary/10 rounded-xl">
-                    <Shield className="h-5 w-5 text-primary" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">Secure</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="inline-flex items-center justify-center w-10 h-10 bg-purple-100 rounded-xl">
-                    <Zap className="h-5 w-5 text-purple-400" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">Fast</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="inline-flex items-center justify-center w-10 h-10 bg-pink-100 rounded-xl">
-                    <Sparkles className="h-5 w-5 text-pink-400" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">Smart</p>
-                </div>
-              </div>
-            </div>
 
             <div className="mt-6 text-center text-sm text-muted-foreground">
               Already have an account?{' '}
