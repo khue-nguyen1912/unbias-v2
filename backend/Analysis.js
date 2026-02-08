@@ -51,3 +51,50 @@ function analyzeTextForBias(text) {
 
 module.exports = { analyzeTextForBias };
 
+// Replace flagged biased terms in text with their suggested neutral wording
+function neutralizeText(text) {
+	const terms = loadBiasedTerms();
+	let out = text || '';
+	for (const t of terms) {
+		const re = new RegExp(`\\b${escapeRegExp(t.term)}\\b`, 'gi');
+		out = out.replace(re, (m) => {
+			// preserve basic capitalization
+			if (m[0] === m[0].toUpperCase()) {
+				return (t.suggestion || '').replace(/^(.)/, (c) => c.toUpperCase());
+			}
+			return t.suggestion || '';
+		});
+	}
+	return out;
+}
+
+// Given a salary and a set of flagged terms, estimate an expected raise penalty
+// percent and the long-term compounding loss using FV = P * (1 + r)^n
+function computeCompensationPrediction({ salary = 0, flaggedTerms = [], years = 10, marketReturn = 0.06 }) {
+	// Estimate a raise-penalty percent per flagged term occurrence.
+	// Heuristic: base 0.4% per occurrence scaled by severity/5.
+	let penaltyPercent = 0;
+	for (const t of flaggedTerms) {
+		const severity = (t.severity || 5);
+		const count = (t.count || 1);
+		const perOcc = 0.004 * (severity / 5); // 0.4% * (severity/5)
+		penaltyPercent += perOcc * count;
+	}
+
+	// Cap at a reasonable maximum (e.g., 15%) to avoid nonsense
+	penaltyPercent = Math.min(penaltyPercent, 0.15);
+
+	const annualSalaryDiff = salary * penaltyPercent; // immediate annual difference
+	// Future value of that annual difference after n years at market return r
+	const fv = annualSalaryDiff * Math.pow(1 + marketReturn, years);
+
+	return {
+		penaltyPercent, // e.g., 0.02 for 2%
+		annualSalaryDiff,
+		futureValueLoss: Math.round(fv),
+		parameters: { salary, years, marketReturn },
+	};
+}
+
+module.exports = { analyzeTextForBias, neutralizeText, computeCompensationPrediction };
+

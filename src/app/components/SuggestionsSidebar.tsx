@@ -5,6 +5,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { GrammarIssue } from '../services/api';
+import RaiseSimulator from './RaiseSimulator';
 
 interface SuggestionsSidebarProps {
   issues: GrammarIssue[];
@@ -149,6 +150,10 @@ export function SuggestionsSidebar({
             </div>
           </ScrollArea>
         )}
+        {/* Raise Simulator helps visualize compounding loss */}
+        <div className="p-4">
+          <RaiseSimulator />
+        </div>
       </CardContent>
     </Card>
   );

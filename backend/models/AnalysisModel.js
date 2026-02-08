@@ -14,6 +14,14 @@ const AnalysisSchema = new mongoose.Schema({
   flaggedTerms: { type: [BiasedTermSchema], default: [] },
   totalImpact: { type: Number, default: 0 },
   biasCount: { type: Number, default: 0 },
+  // Optional metadata for portfolio/departmental analysis
+  department: { type: String, required: false },
+  managerId: { type: String, required: false },
+  subjectGender: { type: String, enum: ['female', 'male', 'nonbinary', 'unknown'], default: 'unknown' },
+  neutralizedText: { type: String, required: false },
+  predictedPenaltyPercent: { type: Number, required: false },
+  predictedFutureValueLoss: { type: Number, required: false },
+  suggestedSalaryBand: { type: Object, required: false },
   createdAt: { type: Date, default: Date.now },
 });
 
