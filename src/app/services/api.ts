@@ -2,7 +2,7 @@
 // Default to the Node backend port used in local runs (5001).
 // To override in development, set VITE_API_BASE_URL in your .env (e.g. VITE_API_BASE_URL=http://127.0.0.1:8000)
 // import.meta.env typing is provided by Vite at build time; cast to any to avoid TS errors in this workspace
-const API_BASE_URL = ((import.meta as any)?.env?.VITE_API_BASE_URL) || 'http://127.0.0.1:5001';
+const API_BASE_URL = ((import.meta as any)?.env?.VITE_API_BASE_URL) || 'http://localhost:5001';
 
 export interface User {
   id: string;
@@ -330,7 +330,7 @@ export const pdfAPI = {
 
   async getHistory(): Promise<any[]> {
     try {
-      const response = await fetch(`${API_BASE_URL}/analyses`, {
+  const response = await fetch(`${API_BASE_URL}/analyses`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`,

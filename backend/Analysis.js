@@ -1,4 +1,3 @@
-const fs = require('fs');
 const path = require('path');
 
 // Load biased terms from JSON file (fallback to built-in list)
@@ -27,26 +26,130 @@ function escapeRegExp(s) {
 	return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function analyzeTextForBias(text) {
+// Analyze text for biased terms and return best-effort positional information.
+// Accepts an optional second argument with OCR data (from tesseract.js) to map
+// occurrences to OCR bounding boxes where available.
+function analyzeTextForBias(text, options = {}) {
 	const terms = loadBiasedTerms();
 	const lower = (text || '').toLowerCase();
 	const flagged = [];
 	let totalImpact = 0;
 	let biasCount = 0;
 
-	for (const t of terms) {
-		const re = new RegExp(`\\b${escapeRegExp(t.term)}\\b`, 'gi');
-		const matches = lower.match(re) || [];
-		const count = matches.length;
-		if (count > 0) {
-			const impact = Math.round((t.impactPerOccurrence || 0) * count);
-			flagged.push({ term: t.term, severity: t.baseSeverity || 5, suggestion: t.suggestion, impact, count });
-			totalImpact += impact;
-			biasCount += count;
+	// Normalize OCR words list if provided
+	const ocrWords = (options.ocrData && Array.isArray(options.ocrData.words)) ? options.ocrData.words : null;
+
+	// Helper to try map a character-range occurrence to an OCR bbox by matching words
+	function findOcrBboxForOccurrence(termParts, ocrWords, charStart, charEnd) {
+		if (!ocrWords || !ocrWords.length) return null;
+
+		// Build simplified word texts for fuzzy matching
+		const simplified = ocrWords.map((w) => ({
+			text: (w.text || '').toString(),
+			lower: ((w.text || '') + '').toLowerCase(),
+			bbox: { x0: w.bbox ? w.bbox.x0 : w.bbox_x0 || w.x0 || 0, y0: w.bbox ? w.bbox.y0 : w.bbox_y0 || w.y0 || 0, x1: w.bbox ? w.bbox.x1 : w.bbox_x1 || w.x1 || 0, y1: w.bbox ? w.bbox.y1 : w.bbox_y1 || w.y1 || 0 },
+			page: w.page || w.page_num || 0,
+		}));
+
+		// Attempt to find contiguous sequence of words that match termParts
+		for (let i = 0; i < simplified.length; i++) {
+			let matched = true;
+			const boxes = [];
+			for (let j = 0; j < termParts.length; j++) {
+				const w = simplified[i + j];
+				if (!w) { matched = false; break; }
+				// Compare normalized forms; allow punctuation differences
+				if (w.lower.replace(/[^a-z0-9]/g, '') !== termParts[j].replace(/[^a-z0-9]/g, '')) {
+					matched = false;
+					break;
+				}
+				boxes.push(w.bbox);
+			}
+			if (matched && boxes.length) {
+				// merge boxes
+				const merged = boxes.reduce((acc, b) => ({
+					x0: Math.min(acc.x0, b.x0),
+					y0: Math.min(acc.y0, b.y0),
+					x1: Math.max(acc.x1, b.x1),
+					y1: Math.max(acc.y1, b.y1),
+				}), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+				return { bbox: merged, page: simplified[i].page };
+			}
 		}
+
+		return null;
 	}
 
-	return { flaggedTerms: flagged, totalImpact, biasCount };
+		for (const t of terms) {
+			const termLower = (t.term || '').toLowerCase();
+			if (!termLower) continue;
+
+			const occurrences = [];
+			let startPos = 0;
+			while (true) {
+				const idx = lower.indexOf(termLower, startPos);
+				if (idx === -1) break;
+				const occ = { start: idx, end: idx + termLower.length };
+
+				// Extract context (sentence containing the term)
+				let context = '';
+				if (idx !== -1) {
+					// Find previous and next period/question/exclamation for sentence boundaries
+					const before = text.lastIndexOf('.', idx);
+					const afterDot = text.indexOf('.', idx + 1);
+					const afterQ = text.indexOf('?', idx + 1);
+					const afterE = text.indexOf('!', idx + 1);
+					// Find the nearest sentence end
+					let after = [afterDot, afterQ, afterE].filter(x => x !== -1);
+					after = after.length ? Math.min(...after) : -1;
+					context = text.substring(before + 1, after !== -1 ? after + 1 : undefined).trim();
+				}
+				occ.context = context;
+
+				// Custom suggestion per occurrence
+				occ.suggestion = t.suggestion || `Describe specific behavior instead of calling them ${t.term}`;
+
+				// Try to attach OCR bbox info when OCR words were provided.
+				if (ocrWords) {
+					const parts = termLower.split(/\s+/).filter(Boolean);
+					const ocrMatch = findOcrBboxForOccurrence(parts, ocrWords, occ.start, occ.end);
+					if (ocrMatch) {
+						occ.ocr = true;
+						occ.bbox = ocrMatch.bbox;
+						occ.page = ocrMatch.page;
+					} else {
+						occ.ocr = false;
+					}
+				}
+
+				occurrences.push(occ);
+				startPos = idx + termLower.length;
+			}
+
+			const count = occurrences.length;
+			if (count > 0) {
+				const impact = Math.round((t.impactPerOccurrence || 0) * count);
+				// For frontend, flatten occurrences into flaggedTerms with context and suggestion
+				occurrences.forEach(occ => {
+					flagged.push({
+						term: t.term,
+						severity: t.baseSeverity || 5,
+						suggestion: occ.suggestion,
+						impact,
+						context: occ.context,
+						start: occ.start,
+						end: occ.end,
+						ocr: occ.ocr,
+						bbox: occ.bbox,
+						page: occ.page
+					});
+				});
+				totalImpact += impact;
+				biasCount += count;
+			}
+		}
+
+		return { flaggedTerms: flagged, totalImpact, biasCount };
 }
 
 module.exports = { analyzeTextForBias };

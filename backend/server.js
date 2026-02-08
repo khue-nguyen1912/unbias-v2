@@ -30,8 +30,9 @@ app.post('/api/parse-pdf', upload.single('file'), async (req, res) => {
 		const data = await pdfParse(req.file.buffer);
 		let extracted = (data && data.text) ? data.text : '';
 
-		// If no selectable text was found, fall back to OCR using tesseract.js
-		if (!extracted || !extracted.trim()) {
+				// If no selectable text was found, fall back to OCR using tesseract.js
+				let ocrResultSummary = null;
+				if (!extracted || !extracted.trim()) {
 			console.log('No selectable text found — falling back to OCR');
 			// write buffer to a temp PDF file
 			const tmpPath = path.join(os.tmpdir(), `upload-${Date.now()}.pdf`);
@@ -42,8 +43,12 @@ app.post('/api/parse-pdf', upload.single('file'), async (req, res) => {
 				await worker.load();
 				await worker.loadLanguage('eng');
 				await worker.initialize('eng');
-				const { data: ocrResult } = await worker.recognize(tmpPath);
-				extracted = (ocrResult && ocrResult.text) ? ocrResult.text : '';
+								const { data: ocrResult } = await worker.recognize(tmpPath);
+								extracted = (ocrResult && ocrResult.text) ? ocrResult.text : '';
+								// lightweight OCR summary: word count and whether words array exists
+								if (ocrResult) {
+									ocrResultSummary = { hasWords: Array.isArray(ocrResult.words), wordCount: (ocrResult.words && ocrResult.words.length) || 0 };
+								}
 			} catch (ocrErr) {
 				console.error('OCR error (non-fatal):', ocrErr && (ocrErr.stack || ocrErr.message || ocrErr));
 				// Do not throw here — return whatever text we were able to extract (may be empty).
@@ -56,7 +61,7 @@ app.post('/api/parse-pdf', upload.single('file'), async (req, res) => {
 			}
 		}
 
-		return res.json({ text: extracted, ocrAttempted: true });
+	return res.json({ text: extracted, ocrAttempted: true, ocrSummary: ocrResultSummary });
 	} catch (err) {
 		console.error('PDF parse error', err && (err.stack || err.message || err));
 		const msg = (err && (err.stack || err.message)) ? (err.stack || err.message) : String(err);
@@ -331,7 +336,8 @@ app.post('/api/analyze', upload.single('file'), async (req, res) => {
 			extracted = '';
 		}
 
-		if (!extracted || !extracted.trim()) {
+				let ocrResultForAnalysis = null;
+				if (!extracted || !extracted.trim()) {
 			// fallback OCR
 			const tmpPath = path.join(os.tmpdir(), `upload-${Date.now()}.pdf`);
 			await fs.promises.writeFile(tmpPath, req.file.buffer);
@@ -340,8 +346,10 @@ app.post('/api/analyze', upload.single('file'), async (req, res) => {
 				await worker.load();
 				await worker.loadLanguage('eng');
 				await worker.initialize('eng');
-				const { data: ocrResult } = await worker.recognize(tmpPath);
-				extracted = (ocrResult && ocrResult.text) ? ocrResult.text : '';
+						const { data: ocrResult } = await worker.recognize(tmpPath);
+						extracted = (ocrResult && ocrResult.text) ? ocrResult.text : '';
+						// keep the OCR result object for analysis mapping (words + boxes)
+						ocrResultForAnalysis = ocrResult;
 			} catch (ocrErr) {
 				console.warn('OCR failed during analyze', ocrErr && ocrErr.message);
 			} finally {
@@ -350,7 +358,9 @@ app.post('/api/analyze', upload.single('file'), async (req, res) => {
 			}
 		}
 
-		const analysisResult = analyzeTextForBias(extracted || '');
+				// Pass OCR word-level data to the analyzer when available so it can attempt
+				// to map found terms to OCR bounding boxes (best-effort).
+				const analysisResult = analyzeTextForBias(extracted || '', { ocrData: ocrResultForAnalysis });
 
 		const userId = req.headers['x-user-id'] || null;
 
