@@ -1,12 +1,1220 @@
 {
-  "bossy": { "type": "gender", "severity": "warning", "suggestion": "assertive" },
-  "emotional": { "type": "gender", "severity": "warning", "suggestion": "expressive" },
-  "hysterical": { "type": "gender", "severity": "error", "suggestion": "upset / distressed" },
-  "shrill": { "type": "gender", "severity": "warning", "suggestion": "loud / high-pitched" },
-  "timid": { "type": "gender", "severity": "warning", "suggestion": "reserved / cautious" },
-  "nagging": { "type": "gender", "severity": "warning", "suggestion": "persistent" },
-  "maternal": { "type": "gender", "severity": "warning", "suggestion": "nurturing" },
-  "weak": { "type": "style", "severity": "warning", "suggestion": "less experienced / inexperienced" },
-  "overly emotional": { "type": "gender", "severity": "warning", "suggestion": "emotional / composed" },
-  "ambitious": { "type": "gender", "severity": "warning", "suggestion": "goal-oriented" }
+  "Emotional": {
+    "type": "gender",
+    "suggestion": "Expressed strong feelings regarding X; Demonstrated passionate engagement with Y; Reacted to feedback",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Bossy": {
+    "type": "gender",
+    "suggestion": "Provided direct instructions; Demonstrated strong leadership; Asserted opinion effectively",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Aggressive (for women)": {
+    "type": "gender",
+    "suggestion": "Demonstrated assertiveness; Took initiative to achieve goals; Expressed views forcefully",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Soft (for men)": {
+    "type": "gender",
+    "suggestion": "Demonstrated empathy in interactions; Approached challenges collaboratively; Fostered a supportive team environment",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Sensitive": {
+    "type": "gender",
+    "suggestion": "Responsive to feedback; Attentive to team dynamics; Expressed vulnerability regarding X",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Pushy": {
+    "type": "gender",
+    "suggestion": "Persistent in pursuing objectives; Advocated strongly for their ideas; Drove project completion with urgency",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Dramatic": {
+    "type": "gender",
+    "suggestion": "Expressed concerns emphatically; Communicated with heightened emotion; Reacted strongly to X situation",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Nurturing": {
+    "type": "gender",
+    "suggestion": "Supported team members' development; Fostered a collaborative atmosphere; Provided guidance and mentorship",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2000
+  },
+  "Overly Ambitious (for women)": {
+    "type": "gender",
+    "suggestion": "Demonstrated strong career aspirations; Proactively sought advancement opportunities; Set high professional goals",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Controlling": {
+    "type": "gender",
+    "suggestion": "Maintained close oversight of tasks; Preferred to manage details personally; Ensured adherence to processes",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Shrill": {
+    "type": "gender",
+    "suggestion": "Spoke with a raised voice; Communicated passionately; Expressed opinions loudly",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Delicate": {
+    "type": "gender",
+    "suggestion": "Required careful handling of tasks; Showed sensitivity to feedback; Exhibited caution in decision-making",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Manly (for a woman)": {
+    "type": "gender",
+    "suggestion": "Demonstrated strength and resilience; Took a direct approach to problems; Exhibited strong leadership qualities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Feminine (for a man)": {
+    "type": "gender",
+    "suggestion": "Exhibited a collaborative and empathetic approach; Displayed a focus on interpersonal relationships; Demonstrated an expressive communication style",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Catty": {
+    "type": "gender",
+    "suggestion": "Engaged in interpersonal conflicts; Expressed critical views of colleagues; Participated in workplace gossip",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Maternal": {
+    "type": "gender",
+    "suggestion": "Provided support and guidance to team members; Fostered a cohesive team environment; Showed concern for colleagues' well-being",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2000
+  },
+  "Articulate (for certain groups)": {
+    "type": "race_ethnicity",
+    "suggestion": "Communicates clearly and effectively; Expresses ideas precisely; Presents information well",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Well-spoken (for certain groups)": {
+    "type": "race_ethnicity",
+    "suggestion": "Communicates clearly and effectively; Presents ideas persuasively; Has strong verbal communication skills",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Aggressive (for certain groups)": {
+    "type": "race_ethnicity",
+    "suggestion": "Assertive in pursuing goals; Demonstrated strong conviction in discussions; Communicated directly and forcefully",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Lazy": {
+    "type": "race_ethnicity",
+    "suggestion": "Could improve efficiency in task completion; Requires additional motivation for certain tasks; Pacing of work output varies",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4500
+  },
+  "Loud": {
+    "type": "communication_style",
+    "suggestion": "Speaks with high volume; Expresses enthusiasm vocally; Projects voice strongly during presentations",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Quiet": {
+    "type": "communication_style",
+    "suggestion": "Speaks softly; Prefers to listen actively; Contributes thoughtfully when prompted",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Exotic": {
+    "type": "race_ethnicity",
+    "suggestion": "Has a unique background or perspective; Brings diverse cultural insights; Has distinctive personal characteristics",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Cultural Fit (often biased)": {
+    "type": "race_ethnicity",
+    "suggestion": "Aligns with team values and working style; Integrates well into existing team dynamics; Contributes to a collaborative environment",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Not a team player (if tied to cultural differences)": {
+    "type": "race_ethnicity",
+    "suggestion": "Prefers individual contributions over group work; Has different approaches to collaboration; Opportunity to enhance team integration",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Tribal / Clannish": {
+    "type": "race_ethnicity",
+    "suggestion": "Forms strong bonds within specific subgroups; Prefers working closely with a select group; Focuses on internal group dynamics",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Unapproachable (if tied to cultural differences)": {
+    "type": "race_ethnicity",
+    "suggestion": "Has a reserved demeanor; Maintains professional boundaries; Opportunity to foster more open communication",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too Direct (if tied to cultural differences)": {
+    "type": "race_ethnicity",
+    "suggestion": "Communicates very clearly and plainly; Prefers a straightforward approach to feedback; Can be perceived as blunt by some",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Disruptive (if tied to cultural expression)": {
+    "type": "race_ethnicity",
+    "suggestion": "Challenged existing norms and processes; Expressed alternative viewpoints forcefully; Behavior sometimes diverged from expected conduct",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Unprofessional (if tied to cultural attire/grooming)": {
+    "type": "race_ethnicity",
+    "suggestion": "Attire/Grooming choices varied from typical office standards; Appearance choices may not align with client expectations; Opportunity to align presentation with company guidelines",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Technologically Challenged": {
+    "type": "age",
+    "suggestion": "Requires additional support for new software; Opportunity to develop skills in new technologies; Prefers familiar tools and systems",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Resistant to Change": {
+    "type": "age",
+    "suggestion": "Prefers established processes; Expresses caution regarding new initiatives; Requires clear rationale for new approaches",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Set in their ways": {
+    "type": "age",
+    "suggestion": "Has established preferred methods of work; Demonstrates consistency in approach; Finds value in proven processes",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Slow": {
+    "type": "age",
+    "suggestion": "Pacing of work is measured; Takes deliberate time for task completion; Methodical in approach to problem-solving",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Overqualified": {
+    "type": "age",
+    "suggestion": "Possesses extensive experience and skills beyond role requirements; Brings a wealth of knowledge to the team; Background may exceed the scope of the current position",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Lack of experience (for young)": {
+    "type": "age",
+    "suggestion": "Has developing professional experience; Opportunity to gain broader industry knowledge; Learning curve for specific tasks/responsibilities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too Ambitious (for young)": {
+    "type": "age",
+    "suggestion": "Demonstrates strong career aspirations; Eager to take on new challenges and responsibilities; Proactively seeks advancement opportunities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Stuck in the past": {
+    "type": "age",
+    "suggestion": "References historical contexts and previous approaches; Values traditional methods and strategies; Relies on past experiences to inform decisions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Old-fashioned": {
+    "type": "age",
+    "suggestion": "Prefers traditional approaches to tasks; Has a classic professional style; Values established practices and norms",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Youthful exuberance": {
+    "type": "age",
+    "suggestion": "Brings high energy and enthusiasm; Displays a dynamic and spirited approach; Demonstrates eagerness to contribute",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Energetic (for young)": {
+    "type": "age",
+    "suggestion": "Demonstrates high levels of energy; Approaches tasks with enthusiasm; Maintains a dynamic work pace",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2000
+  },
+  "Seasoned (as euphemism for old/slow)": {
+    "type": "age",
+    "suggestion": "Possesses extensive experience in the field; Brings a wealth of knowledge to complex situations; Has a proven track record over many years",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Dynamic (for young)": {
+    "type": "age",
+    "suggestion": "Exhibits a high degree of adaptability; Drives innovation and new initiatives; Maintains a lively and energetic presence",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2000
+  },
+  "Inexperienced (for young)": {
+    "type": "age",
+    "suggestion": "Has limited exposure to industry practices; Developing foundational skills; Opportunity to expand professional background",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Burning out (for young)": {
+    "type": "age",
+    "suggestion": "Appears to be managing a heavy workload; Expresses feelings of exhaustion; Performance has shown recent fluctuations",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Wheelchair-bound": {
+    "type": "ability_disability",
+    "suggestion": "Uses a wheelchair; Is a person who uses a wheelchair",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  "Confined to a wheelchair": {
+    "type": "ability_disability",
+    "suggestion": "Uses a wheelchair; Is a person who uses a wheelchair",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  "Suffers from X": {
+    "type": "ability_disability",
+    "suggestion": "Has X condition; Experiences X condition; Lives with X condition",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4500
+  },
+  "Afflicted with X": {
+    "type": "ability_disability",
+    "suggestion": "Has X condition; Experiences X condition; Lives with X condition",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4500
+  },
+  "Inspiring (for daily tasks with disability)": {
+    "type": "ability_disability",
+    "suggestion": "Demonstrates dedication to their work; Achieves goals effectively; Exhibits strong work ethic",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Brave (for daily tasks with disability)": {
+    "type": "ability_disability",
+    "suggestion": "Demonstrates resilience in challenges; Approaches tasks with determination; Navigates workplace environment effectively",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "High-functioning (implies low-functioning is bad)": {
+    "type": "ability_disability",
+    "suggestion": "Effectively manages tasks and responsibilities; Achieves outcomes successfully; Demonstrates strong capabilities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Special Needs": {
+    "type": "ability_disability",
+    "suggestion": "Requires specific accommodations; Has unique learning or working requirements; Needs tailored support",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Limited (due to disability)": {
+    "type": "ability_disability",
+    "suggestion": "Faces specific environmental or task-related barriers; Requires adaptations for certain activities; Has specific physical or cognitive parameters",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Burden": {
+    "type": "ability_disability",
+    "suggestion": "Requires additional resources or support; Impacts resource allocation for X; Necessitates adjustments to workflows",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  "Dependent": {
+    "type": "ability_disability",
+    "suggestion": "Requires collaboration or assistance for specific tasks; Relies on support from team members/resources; Works best with structured guidance",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Challenged (as a euphemism)": {
+    "type": "ability_disability",
+    "suggestion": "Experiences specific difficulties with X; Faces obstacles in Y area; Developing skills in Z area",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Impaired": {
+    "type": "ability_disability",
+    "suggestion": "Has a condition affecting X function; Experiences reduced capacity in Y area; Requires modifications for Z activity",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Handicapped": {
+    "type": "ability_disability",
+    "suggestion": "Has a disability; Person with a disability",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  "Victim (of a disability)": {
+    "type": "ability_disability",
+    "suggestion": "Person with a disability; Individual experiencing X condition",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  "Abrasive": {
+    "type": "communication_style",
+    "suggestion": "Communicates directly and assertively; Has a strong, forthright communication style; Expressed opinions forcefully",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Aggressive (communication)": {
+    "type": "communication_style",
+    "suggestion": "Communicates assertively; Presents ideas with strong conviction; Takes a direct approach in discussions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Passive": {
+    "type": "communication_style",
+    "suggestion": "Tends to defer to others' opinions; Is less vocal in group discussions; Prefers to listen and observe",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Shy": {
+    "type": "communication_style",
+    "suggestion": "Has a reserved communication style; Prefers to contribute when directly asked; Is more comfortable in one-on-one interactions",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Opinionated": {
+    "type": "communication_style",
+    "suggestion": "Expresses strong viewpoints; Shares well-defined perspectives; Contributes decisively to discussions",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Emotional (communication style)": {
+    "type": "communication_style",
+    "suggestion": "Communicates with visible feeling; Expressed strong feelings regarding X; Demonstrates passionate engagement in discussions",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Confrontational": {
+    "type": "communication_style",
+    "suggestion": "Directly addresses conflicts or disagreements; Challenges existing ideas or processes; Engages in robust debate to resolve issues",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Lacks gravitas": {
+    "type": "communication_style",
+    "suggestion": "Could improve executive presence; Opportunity to project greater authority in presentations; Developing a more commanding communication style",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Overly Assertive": {
+    "type": "communication_style",
+    "suggestion": "Communicates very directly and forcefully; Takes a strong stance in discussions; Actively champions their ideas",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too Direct": {
+    "type": "communication_style",
+    "suggestion": "Communicates in a very straightforward manner; Prefers plain and unambiguous language; Provides clear and concise feedback",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too Indirect": {
+    "type": "communication_style",
+    "suggestion": "Communicates with subtlety; Prefers to imply rather than state directly; Can be perceived as less clear in intentions",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Verbose": {
+    "type": "communication_style",
+    "suggestion": "Communicates with extensive detail; Provides comprehensive explanations; Tends to elaborate on points",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Succinct (if used negatively)": {
+    "type": "communication_style",
+    "suggestion": "Communicates concisely; Provides brief and to-the-point information; Favors brevity in discussions",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2000
+  },
+  "Gossipy": {
+    "type": "communication_style",
+    "suggestion": "Discusses colleagues' personal or professional matters; Shares anecdotal information about others; Engages in informal conversations about workplace dynamics",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Withdrawn": {
+    "type": "communication_style",
+    "suggestion": "Participates less in group interactions; Prefers to work independently; Exhibits a reserved demeanor",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Theatrical": {
+    "type": "communication_style",
+    "suggestion": "Communicates with expressive gestures and vocal variation; Presents ideas with dramatic flair; Uses vivid language to convey points",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Eloquence (if tied to stereotype)": {
+    "type": "communication_style",
+    "suggestion": "Communicates expressively and persuasively; Articulates ideas with clarity and precision; Has a sophisticated verbal style",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Unapproachable": {
+    "type": "implicit_bias",
+    "suggestion": "Maintains a reserved demeanor; Focuses intently on tasks, leading to less casual interaction; Opportunity to foster more open communication",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Difficult": {
+    "type": "implicit_bias",
+    "suggestion": "Challenges conventional thinking; Has strong opinions on project direction; Presents differing viewpoints in discussions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Defensive": {
+    "type": "implicit_bias",
+    "suggestion": "Reacts strongly to constructive criticism; Explains actions thoroughly when challenged; Perceives feedback as personal attack",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Challenging (personality)": {
+    "type": "implicit_bias",
+    "suggestion": "Questions assumptions and processes; Engages in robust debate to explore ideas; Has a demanding approach to problem-solving",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Demanding": {
+    "type": "implicit_bias",
+    "suggestion": "Sets high expectations for themselves and others; Advocates strongly for specific outcomes; Requires detailed information and adherence to standards",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Entitled": {
+    "type": "implicit_bias",
+    "suggestion": "Expects preferential treatment or recognition; Expresses a belief in being owed opportunities; Communicates high self-worth in professional interactions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Arrogant": {
+    "type": "implicit_bias",
+    "suggestion": "Exhibits high self-confidence; Communicates a strong belief in their own capabilities; May overlook others' contributions in discussions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Insecure": {
+    "type": "implicit_bias",
+    "suggestion": "Seeks frequent reassurance or validation; Hesitates to take initiative without clear direction; Exhibits self-doubt in decision-making",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Passive-aggressive": {
+    "type": "implicit_bias",
+    "suggestion": "Expresses disagreement indirectly; Demonstrates resistance through non-engagement; Communicates dissatisfaction subtly",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Overly Sensitive": {
+    "type": "implicit_bias",
+    "suggestion": "Reacts strongly to feedback or criticism; Perceives comments as personal slights; Requires careful phrasing in communication",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Drama Queen / King": {
+    "type": "implicit_bias",
+    "suggestion": "Expresses situations with heightened emotional intensity; Tends to exaggerate challenges or successes; Communicates in a vivid and theatrical manner",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "A little too comfortable": {
+    "type": "implicit_bias",
+    "suggestion": "Demonstrates a relaxed demeanor in professional settings; Boundary between personal and professional may be blurred; Opportunity to refine professional conduct",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Attention-seeking": {
+    "type": "implicit_bias",
+    "suggestion": "Seeks recognition for contributions; Actively participates in discussions to be heard; Strives to be central to team activities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Disengaged": {
+    "type": "implicit_bias",
+    "suggestion": "Shows reduced participation in meetings; Appears less invested in team outcomes; Contributes minimally to discussions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Disruptive": {
+    "type": "implicit_bias",
+    "suggestion": "Interjects during discussions; Challenges established norms or procedures frequently; Actions sometimes create distractions for others",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Aloof": {
+    "type": "implicit_bias",
+    "suggestion": "Maintains a degree of professional distance; Participates less in social aspects of team dynamics; Perceived as reserved by colleagues",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Needy": {
+    "type": "implicit_bias",
+    "suggestion": "Requires frequent check-ins and reassurance; Seeks extensive guidance before starting tasks; Relies heavily on manager for problem-solving",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Manipulative": {
+    "type": "implicit_bias",
+    "suggestion": "Influences situations to achieve desired outcomes; Uses indirect tactics to persuade others; Strategically frames information to their advantage",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "High-maintenance": {
+    "type": "implicit_bias",
+    "suggestion": "Requires significant management attention and support; Demands extensive resources or guidance; Needs frequent communication and reassurance",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Low-maintenance (if implying lack of support)": {
+    "type": "implicit_bias",
+    "suggestion": "Operates independently with minimal oversight; Rarely seeks assistance or clarification; Self-sufficient in managing workload",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Gossip (as a person)": {
+    "type": "implicit_bias",
+    "suggestion": "Engages in discussions about colleagues' personal lives; Shares informal information about workplace dynamics; Spends time discussing non-work related topics",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Micromanaged (often reflects manager's bias)": {
+    "type": "implicit_bias",
+    "suggestion": "Requires frequent detailed updates on tasks; Benefits from close oversight of projects; Manager provides extensive guidance on workflow",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Lazy attitude": {
+    "type": "implicit_bias",
+    "suggestion": "Appears to lack consistent effort; Pacing of work is inconsistent; Demonstrates varying levels of engagement",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Procrastinator": {
+    "type": "implicit_bias",
+    "suggestion": "Tends to delay starting tasks until deadlines approach; Manages time in a way that often results in last-minute work; Opportunity to improve timely completion of tasks",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Overthinker": {
+    "type": "implicit_bias",
+    "suggestion": "Spends significant time analyzing options before deciding; Carefully considers all potential outcomes; Can be slow to make decisions due to extensive analysis",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Underachiever": {
+    "type": "implicit_bias",
+    "suggestion": "Performance does not consistently meet expectations despite apparent potential; Could demonstrate greater output given skills; Opportunity to reach higher levels of performance",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Social butterfly": {
+    "type": "implicit_bias",
+    "suggestion": "Engages frequently in conversations with many colleagues; Builds strong social connections across the team; Spends significant time interacting with others",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Class clown": {
+    "type": "implicit_bias",
+    "suggestion": "Uses humor frequently in group settings; Seeks to lighten the mood through jokes; Can sometimes distract from the primary task with comedic interjections",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Know-it-all": {
+    "type": "implicit_bias",
+    "suggestion": "Confidently asserts knowledge on various topics; Often provides unsolicited advice or information; May interrupt to share expertise",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Workaholic": {
+    "type": "implicit_bias",
+    "suggestion": "Consistently works long hours; Dedicates significant personal time to work tasks; Has difficulty disengaging from work responsibilities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Lone wolf": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers to work independently on tasks; Contributes effectively without extensive team collaboration; Is less inclined to engage in group discussions",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Negative attitude": {
+    "type": "implicit_bias",
+    "suggestion": "Expresses skepticism regarding new initiatives; Focuses on potential challenges or risks; Can be perceived as pessimistic in outlook",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Always complaining": {
+    "type": "implicit_bias",
+    "suggestion": "Frequently vocalizes dissatisfaction about tasks or processes; Highlights issues or challenges regularly; Expresses concerns about workplace conditions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Unprofessional demeanor": {
+    "type": "implicit_bias",
+    "suggestion": "Behaviors sometimes diverge from professional standards; Conduct may not align with company expectations; Opportunity to refine professional conduct",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Lack of common sense": {
+    "type": "implicit_bias",
+    "suggestion": "Struggles with intuitive problem-solving; Requires explicit instructions for seemingly simple tasks; Decision-making sometimes lacks practical judgment",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Too sensitive to feedback": {
+    "type": "implicit_bias",
+    "suggestion": "Reacts strongly to constructive criticism; Requires a gentle approach when providing feedback; Perceives suggestions as personal critiques",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Plays the victim": {
+    "type": "implicit_bias",
+    "suggestion": "Tends to present challenges as external factors beyond their control; Often attributes difficulties to others or circumstances; Seeks sympathy for performance issues",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Always late": {
+    "type": "implicit_bias",
+    "suggestion": "Has a pattern of arriving after scheduled start times; Regularly misses deadlines for tasks; Opportunity to improve punctuality and time management",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Unreliable": {
+    "type": "implicit_bias",
+    "suggestion": "Consistency in meeting commitments could be improved; Follows through on tasks inconsistently; Timeliness of work delivery varies",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Disorganized": {
+    "type": "implicit_bias",
+    "suggestion": "Work area appears cluttered; Struggles with keeping track of documents or tasks; Opportunity to improve systemization of work processes",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too detail-oriented (when used negatively)": {
+    "type": "implicit_bias",
+    "suggestion": "Spends extensive time on minor details; Can be meticulous to the point of impacting project timelines; Focus on precision sometimes delays progress",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Big picture thinker (when used negatively to imply lack of detail)": {
+    "type": "implicit_bias",
+    "suggestion": "Focuses on overarching strategies and goals; May overlook specific operational details; Opportunity to balance strategic vision with tactical execution",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Overly cautious": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers to thoroughly analyze risks before making decisions; Hesitates to take action without extensive data; Can be slow to move forward on new initiatives",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Impulsive": {
+    "type": "implicit_bias",
+    "suggestion": "Acts quickly without extensive deliberation; Makes decisions rapidly based on immediate insights; Could benefit from more structured planning before execution",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Inconsistent performer": {
+    "type": "implicit_bias",
+    "suggestion": "Performance levels fluctuate across tasks or projects; Quality of work varies depending on the assignment; Demonstrates uneven output over time",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Lacks initiative": {
+    "type": "implicit_bias",
+    "suggestion": "Waits for explicit instructions before starting new tasks; Rarely proposes new ideas or approaches independently; Opportunity to proactively seek out new responsibilities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Follower": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers to work within established structures and guidance; Supports team leaders effectively; Less inclined to take on leadership roles",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Takes things personally": {
+    "type": "implicit_bias",
+    "suggestion": "Reacts emotionally to work-related feedback; Interprets professional critiques as personal attacks; Finds it challenging to separate work from personal feelings",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Short fuse": {
+    "type": "implicit_bias",
+    "suggestion": "Responds quickly and sometimes intensely to frustration; Can become visibly agitated when faced with setbacks; Opportunity to manage reactions to workplace stressors",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Poor judgment": {
+    "type": "implicit_bias",
+    "suggestion": "Decisions made have led to less than optimal outcomes; Shows inconsistent ability to assess risks and consequences; Opportunity to develop decision-making skills",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Argumentative": {
+    "type": "implicit_bias",
+    "suggestion": "Engages in frequent debates over viewpoints; Challenges others' perspectives assertively; Can sometimes create tension in discussions",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Flaky": {
+    "type": "implicit_bias",
+    "suggestion": "Demonstrates inconsistent reliability in commitments; Changes plans or priorities frequently; Can be unpredictable in availability or follow-through",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Stubborn": {
+    "type": "implicit_bias",
+    "suggestion": "Holds firmly to their convictions and ideas; Resists changing approach once a decision is made; Can be challenging to persuade to alternative viewpoints",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Intimidating": {
+    "type": "implicit_bias",
+    "suggestion": "Has a powerful or commanding presence; Communicates very directly, which can be perceived as forceful; Causes some colleagues to hesitate in expressing views",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Lack of confidence": {
+    "type": "implicit_bias",
+    "suggestion": "Hesitates to present ideas or make decisions; Seeks frequent validation or approval; Undervalues their own contributions",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Easily distracted": {
+    "type": "implicit_bias",
+    "suggestion": "Focus can shift rapidly between tasks; Environmental factors can impact concentration; Opportunity to improve focus and task completion",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Talks too much": {
+    "type": "implicit_bias",
+    "suggestion": "Contributes extensively to discussions; Can sometimes dominate conversations; Opportunity to balance speaking with listening",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Doesn't listen": {
+    "type": "implicit_bias",
+    "suggestion": "Appears to process information without fully acknowledging others' input; May interrupt before others complete thoughts; Opportunity to enhance active listening skills",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Needs hand-holding": {
+    "type": "implicit_bias",
+    "suggestion": "Requires detailed guidance and frequent support for tasks; Benefits from close supervision during new assignments; Opportunity to develop greater autonomy",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Good with people (can be condescending)": {
+    "type": "implicit_bias",
+    "suggestion": "Builds strong interpersonal relationships; Collaborates effectively with colleagues; Excels at team-based interactions",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2000
+  },
+  "Charming (if used to dismiss competence)": {
+    "type": "implicit_bias",
+    "suggestion": "Engages others with a pleasant and persuasive manner; Builds rapport easily in professional interactions; Possesses strong interpersonal appeal",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Too friendly": {
+    "type": "implicit_bias",
+    "suggestion": "Engages in extensive social interactions at work; May blur professional boundaries with colleagues; Opportunity to balance friendly demeanor with professional distance",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Uncharismatic": {
+    "type": "implicit_bias",
+    "suggestion": "Has a reserved or understated presence; Leads with a quiet and deliberate style; Opportunity to develop a more engaging presentation style",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "No executive presence": {
+    "type": "implicit_bias",
+    "suggestion": "Could develop a stronger professional demeanor; Opportunity to project more authority and confidence; Developing leadership communication skills",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Overly analytical": {
+    "type": "implicit_bias",
+    "suggestion": "Spends significant time breaking down problems into components; Prefers data-driven decisions based on extensive analysis; May delay action due to prolonged evaluation",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Not a self-starter": {
+    "type": "implicit_bias",
+    "suggestion": "Waits for explicit instructions before beginning tasks; Requires clear direction to initiate work; Opportunity to take more proactive steps",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Complacent": {
+    "type": "implicit_bias",
+    "suggestion": "Appears satisfied with current performance levels; Shows less drive to seek out new challenges; Opportunity to cultivate a growth mindset",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Rigid": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers adherence to established rules and procedures; Finds adapting to unexpected changes challenging; Sticks firmly to initial plans or methods",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Inflexible": {
+    "type": "implicit_bias",
+    "suggestion": "Resists adjusting plans or approaches when circumstances change; Prefers to operate within defined parameters; Opportunity to develop greater adaptability",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Pessimistic": {
+    "type": "implicit_bias",
+    "suggestion": "Tends to anticipate negative outcomes or challenges; Expresses doubts about project success; Focuses on potential obstacles rather than opportunities",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Optimistic (if leading to recklessness)": {
+    "type": "implicit_bias",
+    "suggestion": "Focuses on positive outcomes and opportunities; May underestimate risks due to positive outlook; Opportunity to balance enthusiasm with realistic assessment",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Distracted (due to family)": {
+    "type": "parental_status",
+    "suggestion": "Appears preoccupied during work hours; Focus sometimes shifts due to external factors; Opportunity to manage external demands to maintain focus",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Less committed (due to family)": {
+    "type": "parental_status",
+    "suggestion": "Availability outside of standard hours is limited; Focuses on work-life balance; Commitment to core responsibilities is consistent",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Maternal (as a personal trait)": {
+    "type": "parental_status",
+    "suggestion": "Supports team members in a nurturing way; Fosters a collaborative and caring environment; Provides guidance and mentorship",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Primary caregiver (impact on work)": {
+    "type": "parental_status",
+    "suggestion": "Manages significant family responsibilities; Has specific scheduling needs due to caregiving; Balances professional duties with personal commitments",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Unable to travel (due to family)": {
+    "type": "parental_status",
+    "suggestion": "Has limited capacity for business travel; Requires travel accommodations or alternatives; Availability for travel outside of home city is restricted",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Unprofessional appearance": {
+    "type": "appearance",
+    "suggestion": "Attire and grooming choices may not align with company dress code; Presentation needs to be more consistent with professional standards; Opportunity to refine personal presentation for the workplace",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too casual": {
+    "type": "appearance",
+    "suggestion": "Dressing style is often relaxed; Attire sometimes falls outside professional norms; Opportunity to align wardrobe with professional standards",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Unkempt": {
+    "type": "appearance",
+    "suggestion": "Personal grooming could be improved; Appearance seems rushed or untidy at times; Opportunity to refine professional presentation",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Attractive (if used to undermine competence)": {
+    "type": "appearance",
+    "suggestion": "Presents themselves well; Has a pleasant and engaging demeanor; Makes a strong positive first impression",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Too much makeup": {
+    "type": "appearance",
+    "suggestion": "Personal grooming choices are pronounced; Prefers a dramatic look; Opportunity to align appearance with professional context",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Underdressed": {
+    "type": "appearance",
+    "suggestion": "Attire is often less formal than typical office wear; May not meet client-facing presentation standards; Opportunity to choose more formal attire",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Overdressed": {
+    "type": "appearance",
+    "suggestion": "Attire is consistently very formal; May appear out of sync with team's typical dress code; Opportunity to align wardrobe with team's professional style",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2000
+  },
+  "Scruffy": {
+    "type": "appearance",
+    "suggestion": "Grooming appears casual or untidy; Personal presentation could be more refined; Opportunity to enhance professional grooming",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Obese / Overweight": {
+    "type": "appearance",
+    "suggestion": "Has a larger body type; Opportunity to ensure personal well-being is prioritized; Health-related factors may impact stamina or mobility",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4000
+  },
+  "Rigid (neurodiversity)": {
+    "type": "neurodiversity",
+    "suggestion": "Prefers consistent routines and clear structures; Finds unexpected changes challenging to adapt to; Adheres strictly to established protocols",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Literal": {
+    "type": "neurodiversity",
+    "suggestion": "Interprets instructions precisely as stated; May miss implied meanings or nuances in communication; Prefers direct and unambiguous language",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Struggles with social cues": {
+    "type": "neurodiversity",
+    "suggestion": "May misinterpret unspoken social expectations; Benefits from explicit communication of social norms; Opportunity to develop skills in non-verbal communication",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Hyper-focused": {
+    "type": "neurodiversity",
+    "suggestion": "Demonstrates intense concentration on specific tasks; Can become deeply engrossed in projects, sometimes losing track of time; Excels at detailed work and prolonged attention to a single area",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Lack of eye contact": {
+    "type": "neurodiversity",
+    "suggestion": "Maintains less direct eye contact during conversations; Visual focus may be directed elsewhere during discussions; Communicates effectively while using varying levels of eye contact",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Repetitive behavior": {
+    "type": "neurodiversity",
+    "suggestion": "Engages in consistent or cyclical actions; Prefers predictable routines or patterns; May use specific repetitive motions when concentrating",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Overly direct (neurodiversity)": {
+    "type": "neurodiversity",
+    "suggestion": "Communicates in a highly factual and straightforward manner; Expresses thoughts without embellishment or social softening; Provides clear and unambiguous feedback",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Lacks empathy (neurodiversity)": {
+    "type": "neurodiversity",
+    "suggestion": "May struggle to perceive or respond to emotional nuances in others; Focuses on logical or factual aspects of situations; Opportunity to develop skills in understanding diverse emotional responses",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Monotone voice": {
+    "type": "neurodiversity",
+    "suggestion": "Speaks with a consistent vocal pitch and rhythm; Voice modulation is less varied during conversations; Communicates clearly without wide tonal range",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Fidgety": {
+    "type": "neurodiversity",
+    "suggestion": "Engages in subtle movements or gestures while working; Uses physical actions to aid concentration; Displays restlessness during long meetings",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Street smart": {
+    "type": "socioeconomic_background",
+    "suggestion": "Possesses strong practical knowledge and problem-solving skills; Navigates complex situations with intuition; Applies real-world experience to challenges",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Polished (implying others are not)": {
+    "type": "socioeconomic_background",
+    "suggestion": "Presents themselves with refined professionalism; Has a sophisticated communication and presentation style; Exhibits a poised demeanor in all interactions",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Unrefined": {
+    "type": "socioeconomic_background",
+    "suggestion": "Communication style is straightforward and unpretentious; Presentation may lack conventional corporate polish; Opportunity to adapt style to various professional contexts",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Common (as in, not elite)": {
+    "type": "socioeconomic_background",
+    "suggestion": "Relatable and approachable in demeanor; Has a down-to-earth communication style; Connects easily with a wide range of individuals",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too informal (based on background)": {
+    "type": "socioeconomic_background",
+    "suggestion": "Communication style is relaxed and conversational; Uses casual language in professional settings; Opportunity to adjust formality based on audience",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Lacks connections": {
+    "type": "socioeconomic_background",
+    "suggestion": "Has a developing professional network; Opportunity to expand industry contacts; Currently building relationships with key stakeholders",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Unprofessional email etiquette": {
+    "type": "implicit_bias",
+    "suggestion": "Emails may lack formal structure or clarity; Communication style in writing could be more refined; Opportunity to enhance professional written communication",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Always right": {
+    "type": "implicit_bias",
+    "suggestion": "Confidently asserts their perspective in discussions; Strongly believes in the correctness of their own ideas; Challenges others' opinions frequently",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Control freak": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers to manage tasks and outcomes personally; Maintains close oversight of project details; Ensures processes are followed meticulously",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Lack of focus": {
+    "type": "implicit_bias",
+    "suggestion": "Attention sometimes drifts during tasks or meetings; Requires effort to maintain concentration on single items; Opportunity to enhance sustained focus",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Unprepared": {
+    "type": "implicit_bias",
+    "suggestion": "Arrives at meetings without all necessary materials; Requires additional time to gather information for discussions; Opportunity to improve pre-meeting preparation",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Too sensitive to criticism": {
+    "type": "implicit_bias",
+    "suggestion": "Reacts strongly to feedback, especially when perceived as negative; Requires a careful and gentle approach when providing suggestions; Finds it challenging to detach personal feelings from professional critique",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Over-reliant on manager": {
+    "type": "implicit_bias",
+    "suggestion": "Seeks frequent guidance and approval from supervisor; Hesitates to make decisions without managerial input; Opportunity to develop greater autonomy and independent problem-solving",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Poor follow-through": {
+    "type": "implicit_bias",
+    "suggestion": "Consistently misses deadlines or fails to complete committed actions; Requires frequent reminders for tasks in progress; Opportunity to improve accountability and task completion",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Easily overwhelmed": {
+    "type": "implicit_bias",
+    "suggestion": "Appears stressed when managing multiple tasks or high-pressure situations; Benefits from structured prioritization and support; Opportunity to develop coping mechanisms for workload management",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Can't handle stress": {
+    "type": "implicit_bias",
+    "suggestion": "Performance declines under high-pressure conditions; Exhibits visible signs of distress when facing intense demands; Opportunity to develop resilience in stressful environments",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Needs constant validation": {
+    "type": "implicit_bias",
+    "suggestion": "Seeks frequent positive affirmation for their work; Requires reassurance before moving forward with tasks; Opportunity to develop internal self-assessment and confidence",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Stuck in their comfort zone": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers familiar tasks and established methods; Hesitates to take on new challenges outside their expertise; Opportunity to explore new areas and embrace growth",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Fear of failure": {
+    "type": "implicit_bias",
+    "suggestion": "Hesitates to take risks or initiate bold ideas due to concern for outcomes; Spends extensive time perfecting tasks to avoid errors; Opportunity to embrace experimentation and learning from mistakes",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Risk-averse": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers strategies with low uncertainty; Carefully evaluates all potential negative outcomes before acting; Opportunity to balance cautious approach with calculated risk-taking",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2500
+  },
+  "Too independent": {
+    "type": "implicit_bias",
+    "suggestion": "Prefers to work autonomously without extensive collaboration; May not seek input or share progress regularly with the team; Opportunity to increase team engagement and information sharing",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Overly competitive": {
+    "type": "implicit_bias",
+    "suggestion": "Driven to outperform colleagues in various metrics; Focuses intensely on individual achievements rather than collective success; Opportunity to foster a more collaborative and supportive dynamic",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Sarcastic": {
+    "type": "implicit_bias",
+    "suggestion": "Uses humor that can be interpreted differently by various audiences; Comments sometimes carry an underlying critical tone; Opportunity to communicate feedback more directly and constructively",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Passive listener": {
+    "type": "implicit_bias",
+    "suggestion": "Appears to absorb information without actively engaging or asking questions; May not provide non-verbal cues of understanding during discussions; Opportunity to enhance active listening and participation",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Doesn't take initiative": {
+    "type": "implicit_bias",
+    "suggestion": "Waits for explicit assignments before starting new work; Rarely volunteers for new projects or tasks; Opportunity to proactively identify and address needs",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Needs to be pushed": {
+    "type": "implicit_bias",
+    "suggestion": "Requires external motivation or deadlines to maintain momentum; Performance improves significantly with structured oversight; Opportunity to develop internal drive for task completion",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Has an ego": {
+    "type": "implicit_bias",
+    "suggestion": "Demonstrates strong self-belief in their abilities; Can be resistant to feedback that challenges their self-perception; Opportunity to balance confidence with humility and collaboration",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Not a cultural fit (general)": {
+    "type": "implicit_bias",
+    "suggestion": "Working style and values could be better aligned with team norms; Opportunity to integrate more seamlessly into the existing workplace environment; Preferences in collaboration or communication differ from the team",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Struggles with interpersonal relationships": {
+    "type": "implicit_bias",
+    "suggestion": "Has encountered challenges in building rapport with certain colleagues; Interactions sometimes lead to misunderstandings; Opportunity to develop stronger professional relationships",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  },
+  "Hard to read": {
+    "type": "implicit_bias",
+    "suggestion": "Emotional expressions are often subtle or muted; Intentions or thoughts may not be easily discernible to others; Opportunity to communicate more openly or expressively",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3000
+  },
+  "Unmotivated": {
+    "type": "implicit_bias",
+    "suggestion": "Appears to lack enthusiasm for tasks or projects; Effort levels are inconsistent across responsibilities; Opportunity to explore sources of engagement and drive",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 3500
+  }
 }

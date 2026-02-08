@@ -1,16 +1,62 @@
 const path = require('path');
+const fs = require('fs');
 
 // Load biased terms from JSON file (fallback to built-in list)
 function loadBiasedTerms() {
+	console.log('[unbias] loadBiasedTerms() called');
+	console.log('[unbias] __dirname:', __dirname);
 	try {
+		console.log('[unbias] Step 1: Building file paths');
 		const p = path.join(__dirname, 'biasedTerms.json');
-		if (fs.existsSync(p)) {
-			const raw = fs.readFileSync(p, 'utf8');
-			const parsed = JSON.parse(raw || '[]');
-			if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+		const pJson = p;
+		const pArray = path.join(__dirname, 'biasedTerms_array.json');
+		console.log('[unbias] pJson:', pJson);
+		console.log('[unbias] pArray:', pArray);
+
+		let chosenPath = null;
+		console.log('[unbias] Step 2: Checking if files exist');
+		if (fs.existsSync(pJson)) {
+			console.log('[unbias] pJson exists!');
+			chosenPath = pJson;
+		} else if (fs.existsSync(pArray)) {
+			console.log('[unbias] pArray exists!');
+			chosenPath = pArray;
+		}
+
+		console.log('[unbias] chosenPath:', chosenPath);
+
+		const pathToUse = chosenPath || p;
+		if (fs.existsSync(pathToUse)) {
+			console.log('[unbias] Step 3: Reading file...');
+			const raw = fs.readFileSync(pathToUse, 'utf8');
+			console.log('[unbias] Step 4: File read, length:', raw.length);
+			console.log('[unbias] Step 5: Parsing JSON...');
+			const parsed = JSON.parse(raw || '{}');
+			console.log('[unbias] Step 6: JSON parsed, type:', typeof parsed, 'isArray:', Array.isArray(parsed));
+
+			let arr = [];
+			if (Array.isArray(parsed) && parsed.length > 0) {
+				console.log('[unbias] Step 7a: Parsed is array');
+				arr = parsed;
+				console.log('[unbias] Loaded biased terms from', path.basename(chosenPath), '(array format):', arr.length, 'terms');
+			} else if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				console.log('[unbias] Step 7b: Parsed is object');
+				arr = Object.entries(parsed).map(([term, rest]) => ({ term, ...rest }));
+				console.log('[unbias] Loaded biased terms from', path.basename(chosenPath), '(object format):', arr.length, 'terms');
+			} else {
+				console.log('[unbias] Step 7c: Parsed is neither valid array nor object');
+				throw new Error(path.basename(chosenPath) + ' is not a valid array or object');
+			}
+
+			console.log('[unbias] Step 8: Normalizing terms...');
+			arr = arr.map((t) => ({ ...t, term: (t.term || '').toString().trim() })).filter((t) => t.term && t.term.length);
+			console.log('[unbias] Step 9: After normalization, arr.length:', arr.length);
+			if (arr.length > 0) return arr;
 		}
 	} catch (err) {
-		console.warn('Could not load biasedTerms.json', err && err.message);
+		console.warn('[unbias] ERROR loading biased terms:', err && err.message);
+		console.warn('[unbias] Error stack:', err && err.stack);
+		console.log('[unbias] Using hardcoded biased terms list.');
 	}
 
 	return [
@@ -30,8 +76,13 @@ function escapeRegExp(s) {
 // Accepts an optional second argument with OCR data (from tesseract.js) to map
 // occurrences to OCR bounding boxes where available.
 function analyzeTextForBias(text, options = {}) {
+	console.log('[unbias] analyzeTextForBias called');
 	const terms = loadBiasedTerms();
-	const lower = (text || '').toLowerCase();
+	console.log('[unbias] Terms loaded in analyzeTextForBias:', terms.length);
+	const lower = (text || '').toLowerCase().replace(/\s+/g, ' ');
+	console.log('[unbias] Normalized text (first 200 chars):', lower.slice(0, 200));
+	console.log('[unbias] Does normalized text include "bossy"?', lower.includes('bossy'));
+	console.log('[unbias] Does normalized text include "ambitious"?', lower.includes('ambitious'));
 	const flagged = [];
 	let totalImpact = 0;
 	let biasCount = 0;
@@ -81,35 +132,40 @@ function analyzeTextForBias(text, options = {}) {
 	}
 
 		for (const t of terms) {
-			const termLower = (t.term || '').toLowerCase();
+			const term = t.term || '';
+			const termLower = term.toLowerCase();
 			if (!termLower) continue;
 
+			console.log(`[unbias] Testing term: "${termLower}"`);
+			let regex;
+			if (!term.includes(' ')) {
+				regex = new RegExp(`\\b${escapeRegExp(termLower)}\\b`, 'gi');
+			} else {
+				regex = new RegExp(escapeRegExp(termLower), 'gi');
+			}
+			console.log(`[unbias] Regex for "${termLower}":`, regex);
+
 			const occurrences = [];
-			let startPos = 0;
-			while (true) {
-				const idx = lower.indexOf(termLower, startPos);
-				if (idx === -1) break;
-				const occ = { start: idx, end: idx + termLower.length };
+			let match;
+			while ((match = regex.exec(lower)) !== null) {
+				const idx = match.index;
+				const occ = { start: idx, end: idx + match[0].length };
 
 				// Extract context (sentence containing the term)
 				let context = '';
 				if (idx !== -1) {
-					// Find previous and next period/question/exclamation for sentence boundaries
 					const before = text.lastIndexOf('.', idx);
 					const afterDot = text.indexOf('.', idx + 1);
 					const afterQ = text.indexOf('?', idx + 1);
 					const afterE = text.indexOf('!', idx + 1);
-					// Find the nearest sentence end
 					let after = [afterDot, afterQ, afterE].filter(x => x !== -1);
 					after = after.length ? Math.min(...after) : -1;
 					context = text.substring(before + 1, after !== -1 ? after + 1 : undefined).trim();
 				}
 				occ.context = context;
 
-				// Custom suggestion per occurrence
 				occ.suggestion = t.suggestion || `Describe specific behavior instead of calling them ${t.term}`;
 
-				// Try to attach OCR bbox info when OCR words were provided.
 				if (ocrWords) {
 					const parts = termLower.split(/\s+/).filter(Boolean);
 					const ocrMatch = findOcrBboxForOccurrence(parts, ocrWords, occ.start, occ.end);
@@ -123,13 +179,11 @@ function analyzeTextForBias(text, options = {}) {
 				}
 
 				occurrences.push(occ);
-				startPos = idx + termLower.length;
 			}
 
 			const count = occurrences.length;
 			if (count > 0) {
 				const impact = Math.round((t.impactPerOccurrence || 0) * count);
-				// For frontend, flatten occurrences into flaggedTerms with context and suggestion
 				occurrences.forEach(occ => {
 					flagged.push({
 						term: t.term,
@@ -151,9 +205,6 @@ function analyzeTextForBias(text, options = {}) {
 
 		return { flaggedTerms: flagged, totalImpact, biasCount };
 }
-
-module.exports = { analyzeTextForBias };
-
 // Replace flagged biased terms in text with their suggested neutral wording
 function neutralizeText(text) {
 	const terms = loadBiasedTerms();
@@ -199,5 +250,9 @@ function computeCompensationPrediction({ salary = 0, flaggedTerms = [], years = 
 	};
 }
 
-module.exports = { analyzeTextForBias, neutralizeText, computeCompensationPrediction };
+function getBiasedTerms() {
+	return loadBiasedTerms();
+}
+
+module.exports = { analyzeTextForBias, neutralizeText, computeCompensationPrediction, getBiasedTerms };
 
