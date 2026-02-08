@@ -356,6 +356,29 @@ export const pdfAPI = {
   },
 };
 
+// Compensation / Raise simulation API
+export const compensationAPI = {
+  async predictCompensation(text: string, salary: number, years = 10, marketReturn = 0.06) {
+    const response = await fetch(`${API_BASE_URL}/api/predict-compensation`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, salary, years, marketReturn }),
+    });
+    if (!response.ok) throw new Error('Prediction failed');
+    return await response.json();
+  },
+
+  async simulateRaise(currentSalary: number, penaltyPercent: number) {
+    const response = await fetch(`${API_BASE_URL}/api/raise-simulate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentSalary, penaltyPercent }),
+    });
+    if (!response.ok) throw new Error('Simulation failed');
+    return await response.json();
+  }
+};
+
 // --- Client-side PDF analysis helper (fallback) ---
 const DEFAULT_BIASED_TERMS: Array<{
   term: string;

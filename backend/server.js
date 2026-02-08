@@ -95,7 +95,9 @@ const User = require('./models/User');
 const jwt = require('jsonwebtoken');
 
 // Optional dev fallback for auth when MongoDB is unavailable
-const ALLOW_MOCK_AUTH = process.env.ALLOW_MOCK_AUTH === 'false';
+// Default to allowing mock auth locally unless explicitly disabled by
+// setting ALLOW_MOCK_AUTH to the string 'false'.
+const ALLOW_MOCK_AUTH = process.env.ALLOW_MOCK_AUTH !== 'false';
 const MOCK_USERS = {
 	'ani@example.com': { id: '0', name: 'Ani', password: 'password123' },
 	'annie@example.com': { id: '1', name: 'Annie', password: 'password123' },
@@ -312,7 +314,7 @@ start().catch((err) => {
 });
 
 // --- Analysis endpoints (save, list, stats) ---
-const { analyzeTextForBias } = require('./Analysis');
+const { analyzeTextForBias, neutralizeText, computeCompensationPrediction } = require('./Analysis');
 const AnalysisModel = require('./models/AnalysisModel');
 
 // Analyze + save
@@ -352,19 +354,39 @@ app.post('/api/analyze', upload.single('file'), async (req, res) => {
 
 		const userId = req.headers['x-user-id'] || null;
 
+		// Build neutralized text for suggestions
+		const neutralized = neutralizeText(extracted || '');
+
+		// If caller supplied salary info in the request body, compute compensation prediction
+		const suppliedSalary = req.body && req.body.salary ? Number(req.body.salary) : null;
+		const years = req.body && req.body.years ? Number(req.body.years) : 10;
+		const marketReturn = req.body && req.body.marketReturn ? Number(req.body.marketReturn) : 0.06;
+
+		let compensationPrediction = null;
+		if (suppliedSalary && suppliedSalary > 0) {
+			compensationPrediction = computeCompensationPrediction({ salary: suppliedSalary, flaggedTerms: analysisResult.flaggedTerms, years, marketReturn });
+		}
+
 		const doc = new AnalysisModel({
 			userId,
 			originalText: extracted || '',
 			flaggedTerms: analysisResult.flaggedTerms,
 			totalImpact: analysisResult.totalImpact,
 			biasCount: analysisResult.biasCount,
+			neutralizedText: neutralized,
+			predictedPenaltyPercent: compensationPrediction ? compensationPrediction.penaltyPercent : undefined,
+			predictedFutureValueLoss: compensationPrediction ? compensationPrediction.futureValueLoss : undefined,
+			suggestedSalaryBand: compensationPrediction ? { currentSalary: suppliedSalary, estimatedAnnualLoss: compensationPrediction.annualSalaryDiff } : undefined,
+			department: req.body && req.body.department ? req.body.department : undefined,
+			managerId: req.body && req.body.managerId ? req.body.managerId : undefined,
+			subjectGender: req.body && req.body.subjectGender ? req.body.subjectGender : undefined,
 		});
 
-await doc.save({ maxTimeMS: 30000 }).catch(err => {
+		await doc.save({ maxTimeMS: 30000 }).catch(err => {
 			console.warn('Analysis save timed out or failed:', err && err.message);
 		});
 
-		return res.json({ analysisId: doc._id, originalText: doc.originalText, flaggedTerms: doc.flaggedTerms, totalImpact: doc.totalImpact, biasCount: doc.biasCount });
+		return res.json({ analysisId: doc._id, originalText: doc.originalText, flaggedTerms: doc.flaggedTerms, totalImpact: doc.totalImpact, biasCount: doc.biasCount, neutralizedText: doc.neutralizedText, predictedPenaltyPercent: doc.predictedPenaltyPercent, predictedFutureValueLoss: doc.predictedFutureValueLoss });
 	} catch (err) {
 		console.error('/api/analyze error', err && (err.stack || err.message || err));
 		return res.status(500).json({ error: err && err.message ? err.message : 'Analyze failed' });
@@ -397,5 +419,56 @@ app.get('/api/stats', async (req, res) => {
 	} catch (err) {
 		console.error('/api/stats error', err && (err.stack || err.message || err));
 		res.status(500).json({ error: 'Failed to compute stats' });
+	}
+});
+
+// Predict compensation loss from a given text + salary
+app.post('/api/predict-compensation', express.json(), async (req, res) => {
+	try {
+		const { text, salary = 0, years = 10, marketReturn = 0.06 } = req.body || {};
+		if (!text) return res.status(400).json({ error: 'text is required' });
+		const analysis = analyzeTextForBias(text || '');
+		const prediction = computeCompensationPrediction({ salary: Number(salary) || 0, flaggedTerms: analysis.flaggedTerms, years: Number(years) || 10, marketReturn: Number(marketReturn) || 0.06 });
+		return res.json({ analysis, prediction });
+	} catch (err) {
+		console.error('/api/predict-compensation error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: 'Failed to predict compensation' });
+	}
+});
+
+// Simple raise simulator endpoint: given current salary and predicted penalty percent, estimate salary bands
+app.post('/api/raise-simulate', express.json(), async (req, res) => {
+	try {
+		const { currentSalary = 0, penaltyPercent = 0 } = req.body || {};
+		const cs = Number(currentSalary) || 0;
+		const p = Number(penaltyPercent) || 0;
+		const neutralizedSalary = Math.round(cs * (1 + p));
+		const low = Math.round(neutralizedSalary * 0.95);
+		const high = Math.round(neutralizedSalary * 1.05);
+		return res.json({ currentSalary: cs, penaltyPercent: p, neutralizedSalary, suggestedBand: { low, mid: neutralizedSalary, high } });
+	} catch (err) {
+		console.error('/api/raise-simulate error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: 'Raise simulation failed' });
+	}
+});
+
+// Department audit: aggregate analyses by manager and optionally by subjectGender
+app.get('/api/department/audit', async (req, res) => {
+	try {
+		const department = req.query.department;
+		if (!department) return res.status(400).json({ error: 'department query param required' });
+
+		const match = { department: String(department) };
+		const agg = await AnalysisModel.aggregate([
+			{ $match: match },
+			{ $unwind: { path: '$flaggedTerms', preserveNullAndEmptyArrays: true } },
+			{ $group: { _id: { managerId: '$managerId', subjectGender: '$subjectGender' }, avgBiasCount: { $avg: '$biasCount' }, totalAnalyses: { $sum: 1 }, totalFlagged: { $sum: { $ifNull: ['$flaggedTerms.count', 0] } } } },
+			{ $group: { _id: '$_id.managerId', genders: { $push: { gender: '$_id.subjectGender', avgBiasCount: '$avgBiasCount', totalAnalyses: '$totalAnalyses', totalFlagged: '$totalFlagged' } }, managerId: { $first: '$_id.managerId' } } },
+		]).exec();
+
+		return res.json({ department, managers: agg });
+	} catch (err) {
+		console.error('/api/department/audit error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: 'Department audit failed' });
 	}
 });
