@@ -1,0 +1,366 @@
+[
+  {
+    "term": "abrasive",
+    "type": "gender",
+    "suggestion": "Focus on specific communication behaviors. Example: 'In team meetings, their feedback can be perceived as overly blunt. It would be helpful to soften the delivery to ensure team collaboration.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4200
+  },
+  {
+    "term": "aggressive",
+    "type": "gender",
+    "suggestion": "Describe the specific action. Instead of 'aggressive,' try 'assertive,' 'confident,' or 'takes initiative in meetings.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3800
+  },
+  {
+    "term": "bossy",
+    "type": "gender",
+    "suggestion": "Use 'demonstrates strong leadership skills,' 'is decisive,' or 'is effective at delegating tasks.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4500
+  },
+  {
+    "term": "emotional",
+    "type": "gender",
+    "suggestion": "Describe the behavior and its impact. Example: 'Shows passion for their work, which can sometimes manifest as frustration during high-stress situations.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3500
+  },
+  {
+    "term": "hysterical",
+    "type": "gender",
+    "suggestion": "Avoid this term entirely. Describe the situation and reaction factually. Example: 'Responded with a high level of urgency to the project deadline.'",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  {
+    "term": "shrill",
+    "type": "gender",
+    "suggestion": "Focus on the content of the message, not the tone. Example: 'Expressed their point of view with strong conviction.'",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4800
+  },
+  {
+    "term": "nurturing",
+    "type": "gender",
+    "suggestion": "While often positive, it reinforces stereotypes. Use 'supportive of colleagues,' 'excellent mentor,' or 'invested in team development.'",
+    "baseSeverity": 4,
+    "impactPerOccurrence": 1500
+  },
+  {
+    "term": "ambitious",
+    "type": "gender",
+    "suggestion": "When used negatively for women, reframe. Use 'is goal-oriented,' 'driven to succeed,' or 'proactively seeks new challenges.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3000
+  },
+  {
+    "term": "high-maintenance",
+    "type": "gender",
+    "suggestion": "Be specific and professional. Example: 'Requires detailed instructions and frequent check-ins to complete tasks successfully.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4100
+  },
+  {
+    "term": "catty",
+    "type": "gender",
+    "suggestion": "Address specific, unprofessional communication. Example: 'Has engaged in gossip that undermines team morale.'",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4600
+  },
+  {
+    "term": "articulate",
+    "type": "race",
+    "suggestion": "This can imply surprise. Instead, comment on the specific skill: 'communicates complex ideas clearly,' or 'is a compelling presenter.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3200
+  },
+  {
+    "term": "well-spoken",
+    "type": "race",
+    "suggestion": "Similar to 'articulate,' it can be patronizing. Focus on the substance: 'presents their arguments persuasively and logically.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3100
+  },
+  {
+    "term": "sassy",
+    "type": "race",
+    "suggestion": "Often used to stereotype Black women. Describe the behavior directly: 'is direct and assertive' or 'can be perceived as disrespectful in their communication.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4000
+  },
+  {
+    "term": "angry",
+    "type": "race",
+    "suggestion": "Often part of the 'Angry Black Woman' trope. Focus on the behavior: 'expresses passion and conviction' or 'shows frustration when projects are off-track.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4300
+  },
+  {
+    "term": "fiery",
+    "type": "race",
+    "suggestion": "Often stereotypes Latinx individuals. Use neutral descriptors: 'passionate,' 'energetic,' or 'expressive in their communication.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3600
+  },
+  {
+    "term": "exotic",
+    "type": "race",
+    "suggestion": "Avoid this term. It objectifies and 'others' the individual. Do not comment on appearance in this way.",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4700
+  },
+  {
+    "term": "not a culture fit",
+    "type": "race",
+    "suggestion": "This is often a catch-all for unconscious bias. Be specific about which company values are not being met through observable behaviors.",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3900
+  },
+  {
+    "term": "lacks polish",
+    "type": "race",
+    "suggestion": "This is vague and coded. Provide specific, actionable feedback: 'Could benefit from proofreading emails for typos' or 'Developing more formal presentation skills would be beneficial.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3800
+  },
+  {
+    "term": "token",
+    "type": "race",
+    "suggestion": "This should not be used in feedback. Focus on the individual's unique contributions and skills.",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  {
+    "term": "thug",
+    "type": "race",
+    "suggestion": "Extremely biased and inappropriate. Address specific, unprofessional behaviors with clear, objective language if necessary.",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  {
+    "term": "set in their ways",
+    "type": "age",
+    "suggestion": "Describe the specific resistance. Example: 'Is hesitant to adopt the new CRM software' or 'Relies on established processes rather than exploring more efficient methods.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3500
+  },
+  {
+    "term": "old-school",
+    "type": "age",
+    "suggestion": "Focus on the specific skill or behavior that needs updating. Example: 'Could benefit from training on modern project management tools.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 2800
+  },
+  {
+    "term": "slow to adapt",
+    "type": "age",
+    "suggestion": "Provide concrete examples and offer support. 'Showed some difficulty with the transition to the new system; additional training is recommended.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3300
+  },
+  {
+    "term": "lacks energy",
+    "type": "age",
+    "suggestion": "Focus on measurable output or engagement. 'Productivity on project X was below target' or 'Participates infrequently in team brainstorming sessions.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4000
+  },
+  {
+    "term": "digital native",
+    "type": "age",
+    "suggestion": "This makes assumptions. Instead, praise specific technical skills: 'Has advanced proficiency in social media marketing tools.'",
+    "baseSeverity": 4,
+    "impactPerOccurrence": 1800
+  },
+  {
+    "term": "inexperienced",
+    "type": "age",
+    "suggestion": "Identify specific areas for growth. 'Is developing skills in client negotiation' or 'Needs more exposure to budget management.'",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2500
+  },
+  {
+    "term": "entitled",
+    "type": "age",
+    "suggestion": "Describe the behavior that gives this impression. 'Has expectations for promotion that are not aligned with the current performance review cycle.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3400
+  },
+  {
+    "term": "over the hill",
+    "type": "age",
+    "suggestion": "Avoid entirely. If there are performance concerns, address them directly and objectively with data and examples.",
+    "baseSeverity": 10,
+    "impactPerOccurrence": 5000
+  },
+  {
+    "term": "out of touch",
+    "type": "age",
+    "suggestion": "Be specific about the knowledge gap. 'Could strengthen their understanding of current market trends by [suggest specific resource].'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4100
+  },
+  {
+    "term": "low-tech",
+    "type": "age",
+    "suggestion": "Identify the specific technology skill that needs improvement. 'Requires training on using pivot tables in Excel for data analysis.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3000
+  },
+  {
+    "term": "crazy",
+    "type": "ability",
+    "suggestion": "Avoid. Use professional, objective language like 'unpredictable,' 'unconventional,' or describe the specific behavior.",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4800
+  },
+  {
+    "term": "insane",
+    "type": "ability",
+    "suggestion": "Avoid. Describe the action or idea, not the person. 'That project timeline seems overly ambitious and poses a high risk.'",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4800
+  },
+  {
+    "term": "crippled by",
+    "type": "ability",
+    "suggestion": "Use 'challenged by,' 'hindered by,' or 'the project was slowed by.' Focus on the obstacle, not a disability metaphor.",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4200
+  },
+  {
+    "term": "suffers from",
+    "type": "ability",
+    "suggestion": "Use person-first language. Instead of 'suffers from anxiety,' say 'has an anxiety disorder' or 'has been diagnosed with anxiety.' Only mention if relevant and disclosed.",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3700
+  },
+  {
+    "term": "handicapped",
+    "type": "ability",
+    "suggestion": "Use 'person with a disability' or describe the specific barrier: 'The current office layout presents an accessibility challenge.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4400
+  },
+  {
+    "term": "lame",
+    "type": "ability",
+    "suggestion": "Do not use. It is ableist and unprofessional. For an idea, say 'ineffective,' 'uninspired,' or 'not well-thought-out.'",
+    "baseSeverity": 9,
+    "impactPerOccurrence": 4600
+  },
+  {
+    "term": "limited",
+    "type": "ability",
+    "suggestion": "Be specific about what is limited. 'Has limited experience with Python' is better than labeling the person as limited.",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3100
+  },
+  {
+    "term": "special needs",
+    "type": "ability",
+    "suggestion": "Outdated term. Refer to specific accommodations if necessary and appropriate, or simply say 'person with a disability.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3800
+  },
+  {
+    "term": "struggles with",
+    "type": "ability",
+    "suggestion": "Can be patronizing. Rephrase to be more empowering: 'has an opportunity to develop skills in X,' or 'is working on improving Y.'",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2500
+  },
+  {
+    "term": "high-functioning",
+    "type": "ability",
+    "suggestion": "Dismissive of struggles and not a clinical term. Focus on specific strengths and challenges related to job duties.",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4000
+  },
+  {
+    "term": "quiet",
+    "type": "style",
+    "suggestion": "Being quiet is not inherently negative. Focus on impact: 'We'd like to hear more of their ideas in meetings' or 'Could be more proactive in sharing status updates.'",
+    "baseSeverity": 4,
+    "impactPerOccurrence": 2000
+  },
+  {
+    "term": "too direct",
+    "type": "style",
+    "suggestion": "Provide specific examples and focus on diplomacy. 'Could work on phrasing feedback more constructively to maintain positive team relationships.'",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2600
+  },
+  {
+    "term": "doesn't speak up",
+    "type": "style",
+    "suggestion": "Consider the environment. Is it inclusive? Suggest concrete actions: 'I encourage them to share their perspective on the next project,' or ask 'What can we do to make it easier for you to contribute?'",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2700
+  },
+  {
+    "term": "overly talkative",
+    "type": "style",
+    "suggestion": "Focus on the outcome. 'In meetings, it would be helpful to be more concise to allow time for others to contribute.'",
+    "baseSeverity": 4,
+    "impactPerOccurrence": 2200
+  },
+  {
+    "term": "not a team player",
+    "type": "style",
+    "suggestion": "This is too vague. Provide examples: 'Tends to work in isolation and misses opportunities to collaborate' or 'Did not share critical information with the team on project X.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3800
+  },
+  {
+    "term": "lacks executive presence",
+    "type": "style",
+    "suggestion": "Unpack what this means. Provide actionable feedback on specific areas like 'public speaking,' 'strategic communication,' or 'confidence in presenting to leadership.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4500
+  },
+  {
+    "term": "comes on too strong",
+    "type": "style",
+    "suggestion": "Describe the behavior. 'Their passionate approach to advocating for their ideas can sometimes shut down alternative viewpoints from the team.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3200
+  },
+  {
+    "term": "needs more gravitas",
+    "type": "style",
+    "suggestion": "Vague and subjective. Break it down into coachable skills. 'Could strengthen their influence by backing up recommendations with more data' or 'Work on projecting more confidence during presentations.'",
+    "baseSeverity": 8,
+    "impactPerOccurrence": 4300
+  },
+  {
+    "term": "unapproachable",
+    "type": "style",
+    "suggestion": "Provide specific examples of the behavior's impact. 'Team members have mentioned they are hesitant to ask questions for fear of seeming unprepared.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3400
+  },
+  {
+    "term": "not strategic",
+    "type": "style",
+    "suggestion": "What does this mean? Be specific. 'Tends to focus on immediate tasks over long-term goals. Should work on connecting daily work to the company's broader objectives.'",
+    "baseSeverity": 7,
+    "impactPerOccurrence": 3900
+  },
+  {
+    "term": "micromanager",
+    "type": "style",
+    "suggestion": "Describe the behavior's impact. 'Could build team autonomy by trusting employees with more ownership of their projects from start to finish.'",
+    "baseSeverity": 6,
+    "impactPerOccurrence": 3000
+  },
+  {
+    "term": "aloof",
+    "type": "style",
+    "suggestion": "Focus on observable interaction patterns. 'Could build stronger rapport with the team by participating more in informal team check-ins and discussions.'",
+    "baseSeverity": 5,
+    "impactPerOccurrence": 2800
+  }
+]

@@ -203,7 +203,7 @@ export function PDFAnalyzer() {
                         </div>
                         <div className="text-right">
                           <p className="text-2xl font-bold text-red-600">
-                            ${term.impact.toLocaleString()}
+                            ${(term.impact ?? 0).toLocaleString()}
                           </p>
                           <p className="text-xs text-gray-500">impact</p>
                         </div>
