@@ -58,11 +58,8 @@ export function Login({ onLogin, onSwitchToSignup, onBackToLanding }: LoginProps
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-3xl items-center justify-center">
         <div className="w-full max-w-md" id="login-panel">
         <Card className="shadow-xl border-pink-100 backdrop-blur-sm bg-white/95">
-          <CardHeader className="space-y-1 text-center pb-6">
-            <CardTitle className="text-2xl font-serif text-foreground">Welcome Back</CardTitle>
-            <CardDescription className="text-base">
-              Sign in to continue improving your evaluations
-            </CardDescription>
+          <CardHeader className="space-y-1 text-center pt-4 pb-4">
+            <CardTitle className="mt-5 text-2xl font-serif text-foreground">Welcome Back!</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-5" id="login-form">
@@ -133,7 +130,7 @@ export function Login({ onLogin, onSwitchToSignup, onBackToLanding }: LoginProps
 
         {/* Footer */}
         <div className="mt-6 text-center text-xs text-white">
-          © 2024 unbias.
+          © 2026 unbias.
         </div>
       </div>
       </div>

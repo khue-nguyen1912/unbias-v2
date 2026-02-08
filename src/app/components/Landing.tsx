@@ -76,9 +76,7 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                   '0 1px 3px rgba(255,255,255,0.55), 0 6px 18px rgba(255,255,255,0.8), 0 0 30px rgba(255,255,255,0.7)',
               }}
             >
-              We help workplace leaders and people teams spot biased descriptors,
-              rewrite for clarity, and reduce the compensation penalties that follow
-              loaded language.
+             We make workplace bias visible and measurable,detecting the gendered language that costs women thousands in earnings and creates systemic financial disadvantage.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button onClick={onLoginClick} className="rounded-full bg-gradient-to-r from-primary to-purple-300">
@@ -157,16 +155,7 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
             <h2 className="text-2xl font-serif text-foreground">Our purpose</h2>
             <div className="mt-4 space-y-4 text-sm text-muted-foreground">
               <p>
-                In the workplace, women are often perceived as "aggressive" or "stubborn" for exhibiting the same leadership behaviors that are viewed as assertive when displayed by men.
-              </p>
-              <p>
-                Women who assert themselves in salary or raise negotiations are more likely to be labeled "aggressive."
-              </p>
-              <p>
-                Because of this backlash, women may negotiate less or soften their asks, directly impacting starting salary, raises, bonuses, and equity.
-              </p>
-              <p>
-                This is a confidence gap, not an educational gap. Women are taught to second-guess themselves since there is this sort of leadership penalty.
+                In the workplace, women are often perceived as "aggressive" or "stubborn" for exhibiting the same leadership behaviors that are viewed as assertive when displayed by men. Women who advocate for themselves in salary or raise negotiations are more likely to be labeled "aggressive," creating a professional penalty that directly impacts compensation, promotions, and long-term financial equity. This isn't an education gap or a confidence gap—it's a systemic bias embedded in performance reviews and workplace feedback. Over time, biased language in these evaluations shapes earning potential, wealth accumulation, and access to credit. Our platform addresses this by detecting biased language in performance reviews and translating it into measurable financial impact, empowering users to understand how workplace bias becomes financial inequality.
               </p>
             </div>
           </div>
@@ -174,57 +163,35 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
 
         <section className="mt-16 rounded-3xl bg-white/80 p-8 shadow-[0_2px_6px_rgba(15,23,42,0.05)]" id="impact">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-            <div>
+            <div className="lg:col-span-2">
               <h2 className="text-2xl font-serif text-foreground">The confidence gap</h2>
               <p className="mt-3 text-sm text-muted-foreground">
-                When leadership behaviors are praised in men and penalized in women, feedback becomes a hidden tax.
-                Our work focuses on making that bias visible and actionable.
-              </p>
-              <p className="mt-4 text-sm text-muted-foreground">
+                When leadership behaviors are praised in men and penalized in women, feedback becomes a hidden tax. Our work focuses on making that bias visible and actionable. We help teams align on consistent language, reduce bias in promotion decisions, and build a culture of equitable recognition. By detecting biased patterns in performance reviews and translating them into measurable outcomes, we empower organizations to close the gap between perception and reality, turning workplace fairness into a data-driven commitment, not just an aspiration.
                 We help teams align on consistent language, reduce bias in promotion decisions, and build a culture of equitable recognition.
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-6">
-              <h3 className="text-lg font-serif text-foreground">How we support teams</h3>
-              <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
-                <li>1. Pilot with a focused team.</li>
-                <li>2. Review flagged terms together.</li>
-                <li>3. Set standards and scale across cycles.</li>
-              </ol>
             </div>
-          </div>
         </section>
 
-        <section className="mt-16 rounded-3xl bg-white/80 px-8 py-32 shadow-[0_2px_6px_rgba(15,23,42,0.05)]" id="about">
+        <section className="mt-16 rounded-3xl bg-white/80 px-8 py-8 md:py-10 shadow-[0_2px_6px_rgba(15,23,42,0.05)]" id="about">
           <div className="space-y-4">
-              <h2 className="text-2xl font-serif text-foreground">About unbias</h2>
-              <p className="mt-3 text-sm text-muted-foreground">
-                unbias is a bias detection and rewrite assistant for performance reviews. We help organizations replace vague labels with behavior-based feedback so women are evaluated fairly.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Sample paragraph: Add a short story about the origin of unbias and the people it supports across teams.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Sample paragraph: Include the core values or principles that guide the product and how you measure impact.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Sample paragraph: Share a brief vision statement about the future you want to create for equitable reviews.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Sample paragraph: Describe how teams use unbias in practice, from draft feedback to final review meetings.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Sample paragraph: Add a note about the research or data sources that informed the product direction.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Sample paragraph: Highlight the outcomes you want leaders to see when bias is reduced across cycles.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Sample paragraph: Include a short placeholder for a customer quote or success story.
-              </p>
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-purple-100/70 px-4 py-2 text-sm text-purple-700">
-                Lets unbias the behavioral expectations of women in the workplace.
-              </div>
+            <h2 className="text-2xl font-serif text-foreground">About unbias</h2>
+            <h3 className="pt-2 text-lg font-semibold text-foreground">The Compounding Effect</h3>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Biased performance reviews lead to 5-10% lower annual raises. Over a decade, this translates to $50,000+ in lost earnings. Women enter banking relationships with systematically lower income, fewer savings, and higher debt-to-income ratios, not because of different skills or choices, but because of gendered language in workplace evaluations. Our platform exposes this hidden tax and quantifies exactly how feedback affects financial futures.
+            </p>
+            <h3 className="pt-2 text-lg font-semibold text-foreground">How Banking Inherits Workplace Bias</h3>
+            <p className="text-sm text-muted-foreground">
+              Banks claim their decisions are objective and data-driven, but loan algorithms do not ask why income is lower. Credit models do not account for gendered feedback. Risk assessments penalize outcomes that originated from bias. The result is higher mortgage interest rates that cost $30K-$50K over 30 years, stricter business loan terms that limit entrepreneurship, lower credit card limits, and higher APRs. The system mistakes discrimination for creditworthiness, amplifying workplace bias into lifetime financial disadvantage.
+            </p>
+            <h3 className="pt-2 text-lg font-semibold text-foreground">Why Upstream Intervention Matters</h3>
+            <p className="text-sm text-muted-foreground">
+              Traditional approaches to banking equality focus on the bank itself: fairer lending practices, algorithmic audits, regulatory oversight. But by the time someone applies for a loan, the damage is already done. Their income, credit history, and debt ratios already reflect years of biased evaluations. unbias takes a different approach: we fix bias before it becomes financial data. By detecting and correcting biased language in performance reviews, we prevent it from compounding across decades and determining financial futures.
+            </p>
+            <h3 className="pt-2 text-lg font-semibold text-foreground">Our Vision</h3>
+            <p className="text-sm text-muted-foreground">
+              We envision a future where performance reviews are free from gendered language, where workplace feedback does not penalize leadership, and where banking decisions are not built on inherited bias. unbias is building tools that make the invisible pipeline visible, showing how a single word in a review becomes thousands of dollars in lost wealth. We are creating accountability at the source, turning workplace fairness into a financial intervention that benefits individuals, organizations, and the entire economic system.
+            </p>
           </div>
         </section>
       </main>
