@@ -41,6 +41,7 @@ export interface BiasedTerm {
   suggestion?: string;
   impact?: number;
   count?: number;
+  impactPerOccurrence?: number;
 }
 
 export interface PDFAnalysis {
@@ -50,6 +51,40 @@ export interface PDFAnalysis {
   totalImpact: number;
   biasCount: number;
   message?: string;
+}
+
+export type FinanceImpact = {
+  retentionCost: number;      // $ cost of elevated turnover risk
+  promotionDelayYears: number; // estimated delay to next promotion
+  biasTax: number;            // $ summed impact per occurrence
+};
+
+// Tunable finance assumptions (client-side only)
+const BASE_TURNOVER_COST = 85000;      // average replacement cost per employee
+const TURNOVER_LIFT_PER_SEV = 0.02;    // +2% turnover risk per severity point (capped)
+const PROMO_DELAY_PER_SEV = 0.05;      // 0.05 years (~18 days) per severity point
+const MAX_TURNOVER_LIFT = 0.30;        // cap turnover lift at 30%
+const BIAS_TAX_MULTIPLIER = 1.0;       // scale factor on impactPerOccurrence sums
+
+// Compute per-employee finance impact dynamically from flagged terms (no backend changes required)
+export function computeFinanceImpact(flagged: BiasedTerm[]): FinanceImpact {
+  if (!flagged?.length) {
+    return { retentionCost: 0, promotionDelayYears: 0, biasTax: 0 };
+  }
+
+  const totalSeverity = flagged.reduce((sum, t) => sum + (t.severity || 0), 0);
+  const avgSeverity = totalSeverity / flagged.length;
+
+  const riskLift = Math.min(MAX_TURNOVER_LIFT, avgSeverity * TURNOVER_LIFT_PER_SEV);
+  const retentionCost = Math.round(BASE_TURNOVER_COST * riskLift);
+
+  const promotionDelayYears = +((avgSeverity * PROMO_DELAY_PER_SEV).toFixed(2));
+
+  const biasTax = Math.round(
+    flagged.reduce((sum, t) => sum + (t.impactPerOccurrence ?? t.impact ?? 0), 0) * BIAS_TAX_MULTIPLIER,
+  );
+
+  return { retentionCost, promotionDelayYears, biasTax };
 }
 
 export const biasedTermsAPI = {
@@ -485,6 +520,7 @@ export const documentsAPI = {
         size: String(doc.size || document.size),
         extractedText: doc.extractedText || document.extractedText,
         analysis: doc.analysis || document.analysis,
+        finance: doc.finance || document.finance,
       };
     } catch (error) {
       console.error('Save document error:', error);
