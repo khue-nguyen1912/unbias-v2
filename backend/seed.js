@@ -1,5 +1,6 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const User = require('./models/User');
 
 const seedUsers = [
@@ -23,8 +24,16 @@ const seed = async () => {
     await User.deleteMany({});
     console.log('🗑️  Cleared existing users');
 
-    // Insert seed users
-    const created = await User.insertMany(seedUsers);
+    // Insert seed users with hashed passwords (insertMany skips pre-save hooks)
+    const salt = await bcrypt.genSalt(10);
+    const usersWithHashedPasswords = await Promise.all(
+      seedUsers.map(async (user) => ({
+        ...user,
+        password: await bcrypt.hash(user.password, salt),
+      }))
+    );
+
+    const created = await User.insertMany(usersWithHashedPasswords);
     console.log(`✅ Seeded ${created.length} users:`);
     created.forEach((user) => {
       console.log(`   - ${user.name} (${user.email})`);

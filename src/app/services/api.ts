@@ -1,8 +1,8 @@
-// API Service for FastAPI Backend Integration
-// NOTE: During local development the Node backend runs on port 5001
-// (it will try 5000..5009). Point the frontend to the Node API by
-// default so auth and PDF endpoints (under /api/*) work.
-const API_BASE_URL = 'http://127.0.0.1:5001';
+// API Service base URL - configurable via Vite env (VITE_API_BASE_URL).
+// Default to the Node backend port used in local runs (5001).
+// To override in development, set VITE_API_BASE_URL in your .env (e.g. VITE_API_BASE_URL=http://127.0.0.1:8000)
+// import.meta.env typing is provided by Vite at build time; cast to any to avoid TS errors in this workspace
+const API_BASE_URL = ((import.meta as any)?.env?.VITE_API_BASE_URL) || 'http://127.0.0.1:5001';
 
 export interface User {
   id: string;
@@ -54,37 +54,35 @@ export interface PDFAnalysis {
 // Authentication API calls
 export const authAPI = {
   async login(email: string, password: string): Promise<User> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      
-      if (!response.ok) throw new Error('Login failed');
-      return await response.json();
-    } catch (error) {
-      // Propagate errors so the UI can show an authentication failure.
-      // Previously we returned a mock user here which allowed login even
-      // with incorrect credentials or when the backend was unreachable.
-      throw error;
+    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!response.ok) {
+      const text = await response.text().catch(() => 'Login failed');
+      console.error('Auth login error:', text);
+      throw new Error(text || 'Login failed');
     }
+
+    return await response.json();
   },
 
   async signup(email: string, password: string, name: string): Promise<User> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name }),
-      });
-      
-      if (!response.ok) throw new Error('Signup failed');
-      return await response.json();
-    } catch (error) {
-      // Propagate signup errors to the caller instead of returning a mock user.
-      throw error;
+    const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, name }),
+    });
+
+    if (!response.ok) {
+      const text = await response.text().catch(() => 'Signup failed');
+      console.error('Auth signup error:', text);
+      throw new Error(text || 'Signup failed');
     }
+
+    return await response.json();
   },
 
   async logout(): Promise<void> {
@@ -92,10 +90,6 @@ export const authAPI = {
     localStorage.removeItem('user');
   },
 };
-
-// Backwards-compatibility alias: some components import `accountAPI`
-// Keep the older name working while the codebase migrates to authAPI.
-export const accountAPI = authAPI;
 
 // Text analysis API calls - This connects to your /analyze endpoint
 export const textAPI = {
@@ -132,7 +126,65 @@ export const textAPI = {
   },
 
   async saveDocument(title: string, content: string): Promise<{ id: string }> {
-    return { id: 'mock-doc-' + Date.now() };
+    // Persist locally so AccountPanel can list/delete saved docs when server
+    // history isn't available. Server-side persistence (Mongo) is handled by
+    // the Node backend when available, but this local fallback keeps UX
+    // functional during development.
+    const id = 'local-' + Date.now();
+    const savedAt = new Date().toISOString();
+    const doc = { id, title, content, savedAt };
+    try {
+      const existing = JSON.parse(localStorage.getItem('local_documents') || '[]');
+      existing.push(doc);
+      localStorage.setItem('local_documents', JSON.stringify(existing));
+    } catch (e) {
+      // ignore storage errors
+    }
+    return { id };
+  },
+};
+
+// Account-related helper API (backwards compatibility with existing imports)
+export const accountAPI = {
+  // Try server history first, otherwise fall back to localStorage
+  async listDocuments(): Promise<Array<{ id: string; title: string; content: string; savedAt: string }>> {
+    try {
+      const serverItems = await pdfAPI.getHistory();
+      if (Array.isArray(serverItems) && serverItems.length > 0) {
+        return serverItems.map((it: any, idx: number) => ({
+          id: it._id || it.analysisId || String(it.id) || `srv-${idx}`,
+          title: (it.title && String(it.title)) || (it.originalText ? String(it.originalText).slice(0, 50) : 'Analysis'),
+          content: it.originalText || it.text || '',
+          savedAt: it.createdAt || it.savedAt || new Date().toISOString(),
+        }));
+      }
+    } catch (e) {
+      // ignore and fall back to local
+    }
+
+    try {
+      const local = JSON.parse(localStorage.getItem('local_documents') || '[]');
+      return Array.isArray(local) ? local : [];
+    } catch (e) {
+      return [];
+    }
+  },
+
+  // Deletes a document from local storage only (server deletion not implemented)
+  async deleteDocumentLocal(id: string): Promise<void> {
+    try {
+      const existing = JSON.parse(localStorage.getItem('local_documents') || '[]');
+      const filtered = (Array.isArray(existing) ? existing : []).filter((d) => d.id !== id);
+      localStorage.setItem('local_documents', JSON.stringify(filtered));
+    } catch (e) {
+      // ignore
+    }
+  },
+
+  // Mock change password (no server-side endpoint in dev mode)
+  async changePassword(oldPassword: string, newPassword: string): Promise<{ ok: boolean }> {
+    // In production this should call an auth endpoint. For now, return a mock ok.
+    return { ok: true };
   },
 };
 
