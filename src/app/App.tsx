@@ -13,6 +13,8 @@ export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [signupOrigin, setSignupOrigin] = useState<'landing' | 'login'>('landing');
 
+  
+  // Check for existing session on mount
   // Always start without a current user on app load.
   useEffect(() => {
     localStorage.removeItem('token');
