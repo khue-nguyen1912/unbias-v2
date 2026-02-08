@@ -7,6 +7,8 @@ export function PDFAnalyzer() {
   const [file, setFile] = useState<File | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<any>(null);
+  const [selectedTermIndex, setSelectedTermIndex] = useState<number | null>(null);
+  const [termComments, setTermComments] = useState<Record<string, string>>({});
   const [dragActive, setDragActive] = useState(false);
 
   const handleDrag = (e: React.DragEvent) => {
@@ -148,6 +150,12 @@ export function PDFAnalyzer() {
             {/* Summary Card */}
             <div className="bg-white rounded-2xl shadow-lg p-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">Analysis Results</h2>
+
+              {/* Quick debug summary: helps verify what payload shape `analysis` has */}
+              <div className="mb-4 p-3 bg-gray-50 border rounded text-xs text-gray-600">
+                <div className="font-semibold text-gray-700 mb-1">Debug (analysis payload)</div>
+                <pre className="whitespace-pre-wrap text-xs">{JSON.stringify({ hasFlaggedTerms: !!analysis.flaggedTerms, flaggedTermsLength: (analysis.flaggedTerms || []).length, biasCount: analysis.biasCount, totalImpact: analysis.totalImpact }, null, 2)}</pre>
+              </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-xl p-6">
@@ -161,7 +169,7 @@ export function PDFAnalyzer() {
                 <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-xl p-6">
                   <div className="flex items-center gap-3 mb-2">
                     <TrendingDown className="w-6 h-6 text-red-500" />
-                    <h3 className="font-semibold text-gray-700">Potential Impact</h3>
+                    <h3 className="font-semibold text-gray-700">Annual compensation / salary disparity</h3>
                   </div>
                   <p className="text-4xl font-bold text-gray-900">
                     ${analysis.totalImpact.toLocaleString()}
@@ -185,7 +193,7 @@ export function PDFAnalyzer() {
             {analysis.flaggedTerms.length > 0 && (
               <div className="bg-white rounded-2xl shadow-lg p-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Flagged Terms</h2>
-                
+
                 <div className="space-y-4">
                   {analysis.flaggedTerms.map((term: BiasedTerm, index: number) => (
                     <div
@@ -194,9 +202,20 @@ export function PDFAnalyzer() {
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div>
-                          <span className="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-semibold mb-2">
-                            "{term.term}"
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              console.log('[unbias][ui] term pill clicked', { term: term.term, index });
+                              try { toast.info(`Toggled notes for ${term.term}`); } catch (e) {}
+                              // use functional update to avoid stale closure issues
+                              setSelectedTermIndex((prev) => (prev === index ? null : index));
+                            }}
+                            aria-pressed={selectedTermIndex === index}
+                            tabIndex={0}
+                            className="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-semibold mb-2 hover:bg-red-200"
+                          >
+                            {`"${term.term}"`}
+                          </button>
                           <p className="text-sm text-gray-500">
                             Found {term.count || 1} time{(term.count || 1) > 1 ? 's' : ''}
                           </p>
@@ -205,7 +224,7 @@ export function PDFAnalyzer() {
                           <p className="text-2xl font-bold text-red-600">
                             ${(term.impact ?? 0).toLocaleString()}
                           </p>
-                          <p className="text-xs text-gray-500">impact</p>
+                          <p className="text-xs text-gray-500">annual disparity</p>
                         </div>
                       </div>
 
@@ -230,6 +249,48 @@ export function PDFAnalyzer() {
                         </p>
                         <p className="text-green-700 font-medium">{term.suggestion}</p>
                       </div>
+
+                      {/* Click-to-open suggestions/comments */}
+                      {selectedTermIndex === index && (
+                        <div className="mt-4 p-4 bg-white border border-gray-100 rounded-lg">
+                          <p className="text-sm text-gray-600 mb-2"><strong>Notes / Comments</strong></p>
+                          <textarea
+                            value={termComments[term.term] || ''}
+                            onChange={(e) => {
+                              console.log('[unbias][ui] note changed', { term: term.term, value: e.target.value });
+                              setTermComments({ ...termComments, [term.term]: e.target.value });
+                            }}
+                            placeholder="Add reviewer notes or suggested rewrite..."
+                            className="w-full border border-gray-200 rounded-md p-2 text-sm mb-2"
+                            rows={3}
+                          />
+                          <div className="flex items-center justify-between">
+                            <div className="text-sm text-gray-500">You can save notes locally for this session.</div>
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => toast.success('Note saved')}
+                                className="px-3 py-1 bg-pink-500 text-white rounded-md text-sm mr-2"
+                              >
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedTermIndex(null)}
+                                className="px-3 py-1 bg-gray-200 text-gray-700 rounded-md text-sm"
+                              >
+                                Close
+                              </button>
+                            </div>
+                          </div>
+                          {termComments[term.term] && (
+                            <div className="mt-3 text-sm text-gray-700">
+                              <strong>Saved note:</strong>
+                              <p className="mt-1 whitespace-pre-wrap font-mono text-sm bg-gray-50 p-2 rounded">{termComments[term.term]}</p>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -247,6 +308,27 @@ export function PDFAnalyzer() {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Floating debug overlay (rendered outside of normal card layout so it's
+// always visible during development). This helps when other styles/pages
+// obscure the in-card debug boxes.
+export function PDFAnalyzerDebugOverlay({ analysis, selectedTermIndex, termComments }: { analysis: any; selectedTermIndex: number | null; termComments: Record<string,string> }) {
+  return (
+    <div id="unbias-debug-overlay" style={{ position: 'fixed', right: 16, bottom: 16, width: 360, maxHeight: '50vh', overflow: 'auto', zIndex: 9999, background: 'rgba(255,255,255,0.96)', border: '1px solid rgba(0,0,0,0.08)', padding: 10, borderRadius: 8, boxShadow: '0 6px 24px rgba(0,0,0,0.12)' }}>
+      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>unbias debug</div>
+      <div style={{ fontSize: 11, color: '#444' }}>
+        <div style={{ marginBottom: 6 }}><strong>hasFlaggedTerms:</strong> {(analysis && !!analysis.flaggedTerms) ? 'true' : 'false'}</div>
+        <div style={{ marginBottom: 6 }}><strong>flaggedTermsLength:</strong> {(analysis && (analysis.flaggedTerms || []).length) || 0}</div>
+        <div style={{ marginBottom: 6 }}><strong>biasCount:</strong> {analysis?.biasCount ?? 'n/a'}</div>
+        <div style={{ marginBottom: 8 }}><strong>totalImpact:</strong> {analysis?.totalImpact ?? 'n/a'}</div>
+        <details style={{ fontSize: 11 }}>
+          <summary style={{ cursor: 'pointer' }}>Full state (click to expand)</summary>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 10, marginTop: 8 }}>{JSON.stringify({ analysis: analysis || null, selectedTermIndex, termComments }, null, 2)}</pre>
+        </details>
       </div>
     </div>
   );

@@ -3,7 +3,8 @@ import { FOLDER_STORAGE_KEY, StoredDocument, StoredFolder } from '../types/docum
 // API Service base URL - configurable via Vite env (VITE_API_BASE_URL).
 // Default to the Node backend port used in local runs (5000).
 // To override in development, set VITE_API_BASE_URL in your .env (e.g. VITE_API_BASE_URL=http://127.0.0.1:8000)
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000';
+// import.meta.env typing is provided by Vite at build time; cast to any to avoid TS errors in this workspace
+const API_BASE_URL = ((import.meta as any)?.env?.VITE_API_BASE_URL) || 'http://127.0.0.1:5000';
 
 export interface User {
   id: string;
@@ -51,6 +52,14 @@ export interface PDFAnalysis {
   biasCount: number;
   message?: string;
 }
+
+export const biasedTermsAPI = {
+  async list(): Promise<BiasedTerm[]> {
+    const response = await fetch(`${API_BASE_URL}/api/biased-terms`);
+    if (!response.ok) throw new Error('Failed to load biased terms');
+    return response.json();
+  },
+};
 
 const readLocalFolders = (): StoredFolder[] => {
   try {
@@ -264,14 +273,23 @@ function generateMockBiasAnalysis(text: string): TextAnalysis {
 
 // PDF Analysis API calls
 export const pdfAPI = {
-  async analyzePDF(file: File): Promise<any> {
+  async analyzePDF(
+    file: File,
+    options?: { salary?: number; years?: number; marketReturn?: number; department?: string; managerId?: string; subjectGender?: string }
+  ): Promise<any> {
     try {
       // The backend accepts the uploaded PDF under field name `file`
       // at POST /api/parse-pdf. We then produce a structured analysis
       // object from the returned text (fallback analysis lives here
       // for when backend doesn't provide full analysis).
-      const formData = new FormData();
-      formData.append('file', file);
+  const formData = new FormData();
+  formData.append('file', file);
+  if (options?.salary !== undefined) formData.append('salary', String(options.salary));
+  if (options?.years !== undefined) formData.append('years', String(options.years));
+  if (options?.marketReturn !== undefined) formData.append('marketReturn', String(options.marketReturn));
+  if (options?.department) formData.append('department', options.department);
+  if (options?.managerId) formData.append('managerId', options.managerId);
+  if (options?.subjectGender) formData.append('subjectGender', options.subjectGender);
 
       const user = localStorage.getItem('user');
       const userId = user ? (JSON.parse(user) as User).id : undefined;
@@ -486,10 +504,14 @@ export const documentsAPI = {
 
 // Compensation / Raise simulation API
 export const compensationAPI = {
-  async predictCompensation(text: string, salary: number, years = 10, marketReturn = 0.06) {
+  async predictCompensation(params: { text: string; salary: number; years?: number; marketReturn?: number }) {
+    const { text, salary, years = 10, marketReturn = 0.06 } = params;
     const response = await fetch(`${API_BASE_URL}/api/predict-compensation`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+      },
       body: JSON.stringify({ text, salary, years, marketReturn }),
     });
     if (!response.ok) throw new Error('Prediction failed');
@@ -499,7 +521,10 @@ export const compensationAPI = {
   async simulateRaise(currentSalary: number, penaltyPercent: number) {
     const response = await fetch(`${API_BASE_URL}/api/raise-simulate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+      },
       body: JSON.stringify({ currentSalary, penaltyPercent }),
     });
     if (!response.ok) throw new Error('Simulation failed');

@@ -10,6 +10,8 @@ const os = require('os');
 const { createWorker } = require('tesseract.js');
 const mongoose = require('mongoose');
 
+const { analyzeTextForBias, neutralizeText, computeCompensationPrediction, getBiasedTerms } = require('./Analysis');
+
 const app = express();
 
 app.use(cors());
@@ -69,7 +71,7 @@ app.post('/api/parse-pdf', upload.single('file'), async (req, res) => {
 	}
 });
 
-// Debug endpoint: returns detailed parse information for troubleshooting
+// Debug endpoint: returns detailed parse information + inline bias analysis for troubleshooting
 app.post('/api/parse-pdf-debug', upload.single('file'), async (req, res) => {
 	try {
 		if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
@@ -81,10 +83,20 @@ app.post('/api/parse-pdf-debug', upload.single('file'), async (req, res) => {
 			info.pdfParseError = ppErr && (ppErr.stack || ppErr.message || String(ppErr));
 		}
 
-		const textPreview = (parseResult && parseResult.text) ? parseResult.text.slice(0, 1000) : '';
-		const textLength = (parseResult && parseResult.text) ? parseResult.text.length : 0;
+		const text = (parseResult && parseResult.text) ? parseResult.text : '';
+		const textPreview = text ? text.slice(0, 1000) : '';
+		const textLength = text ? text.length : 0;
 
-		return res.json({ info, textLength, textPreview, pdfParseMeta: parseResult ? { nPages: parseResult.numpages, info: parseResult.info } : null });
+		// Run bias analysis inline for debugging visibility
+		const analysis = analyzeTextForBias(text || '');
+
+		return res.json({
+			info,
+			textLength,
+			textPreview,
+			pdfParseMeta: parseResult ? { nPages: parseResult.numpages, info: parseResult.info } : null,
+			analysis,
+		});
 	} catch (err) {
 		console.error('/api/parse-pdf-debug error', err && (err.stack || err.message || err));
 		return res.status(500).json({ error: err && (err.stack || err.message) ? (err.stack || err.message) : String(err) });
@@ -93,6 +105,17 @@ app.post('/api/parse-pdf-debug', upload.single('file'), async (req, res) => {
 
 app.get('/', (req, res) => {
 	res.json({ status: 'ok', message: 'Backend running' });
+});
+
+// Biased terms catalog for frontend consumption
+app.get('/api/biased-terms', (req, res) => {
+	try {
+		const terms = getBiasedTerms();
+		res.json(terms);
+	} catch (err) {
+		console.error('/api/biased-terms error', err && (err.stack || err.message || err));
+		res.status(500).json({ error: 'Failed to load biased terms' });
+	}
 });
 
 // --- Auth endpoints ---
@@ -398,7 +421,6 @@ start().catch((err) => {
 });
 
 // --- Analysis endpoints (save, list, stats) ---
-const { analyzeTextForBias, neutralizeText, computeCompensationPrediction } = require('./Analysis');
 const AnalysisModel = require('./models/AnalysisModel');
 
 // Analyze + save
