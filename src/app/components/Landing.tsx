@@ -51,10 +51,17 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={onSignupClick} className="rounded-full border-purple-200 bg-white/80">
+          <Button
+            variant="outline"
+            onClick={onSignupClick}
+            className="rounded-full border-purple-200 bg-white/80 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base"
+          >
             Create account
           </Button>
-          <Button onClick={onLoginClick} className="rounded-full bg-gradient-to-r from-primary to-purple-300">
+          <Button
+            onClick={onLoginClick}
+            className="rounded-full bg-gradient-to-r from-primary to-purple-300 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base"
+          >
             Log In
           </Button>
         </div>
@@ -76,26 +83,33 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                   '0 1px 3px rgba(255,255,255,0.55), 0 6px 18px rgba(255,255,255,0.8), 0 0 30px rgba(255,255,255,0.7)',
               }}
             >
-             We make workplace bias visible and measurable,detecting the gendered language that costs women thousands in earnings and creates systemic financial disadvantage.
+             We make workplace bias visible and measurable, detecting the gendered language that costs women thousands in earnings and creates systemic financial disadvantage.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={onLoginClick} className="rounded-full bg-gradient-to-r from-primary to-purple-300">
+              <Button
+                onClick={onLoginClick}
+                className="rounded-full bg-gradient-to-r from-primary to-purple-300 px-6 py-3 text-base sm:px-5 sm:py-2.5 sm:text-sm"
+              >
                 Log In
               </Button>
-              <Button variant="outline" className="rounded-full border-purple-200 bg-white/80" asChild>
+              <Button
+                variant="outline"
+                className="rounded-full border-purple-200 bg-white/80 px-6 py-3 text-base sm:px-5 sm:py-2.5 sm:text-sm"
+                asChild
+              >
                 <a href="#about">About Unbias</a>
               </Button>
             </div>
           </div>
 
           <div className="relative">
-            <div className="rounded-[32px] bg-white/55 p-8 shadow-[0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur-sm">
+            <div className="rounded-[32px] bg-white/55 p-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur-sm sm:p-8">
               <div className="space-y-5">
                 <div className="rounded-2xl p-4 text-sm">
-                  <div className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                  <div className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground sm:text-[11px]">
                     Feedback in reviews for women vs men
                   </div>
-                  <div className="mt-3 space-y-3 text-xs">
+                  <div className="mt-3 space-y-3 text-[11px] sm:text-xs">
                     <div className="flex items-center gap-3">
                       <div className="w-12 text-[10px] font-semibold uppercase text-muted-foreground">Women</div>
                       <div className="flex-1">
