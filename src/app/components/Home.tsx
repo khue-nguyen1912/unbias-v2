@@ -1,16 +1,17 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Button } from './ui/button';
 import { jsPDF } from 'jspdf';
-import { User } from '../services/api';
-import { accountAPI, pdfAPI } from '../services/api';
-import AccountPanel from './AccountPanel';
+import { User, documentsAPI, pdfAPI } from '../services/api';
 import backgroundImage from './unbiasBackground.png';
 import butterflyLogo from './butterflyLogo.png';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './ui/resizable';
+import { StoredDocument, StoredFolder } from '../types/documents';
 
 interface HomeProps {
   user: User;
   onLogout?: () => void;
+  onOpenDocuments?: () => void;
+  openDocument?: StoredDocument | null;
 }
 
 type AnalysisResult = {
@@ -28,31 +29,55 @@ const BIASED_TERMS = [
   'soft',
 ];
 
-export default function Home({ user, onLogout }: HomeProps) {
+export default function Home({ user, onLogout, onOpenDocuments, openDocument }: HomeProps) {
   const [file, setFile] = useState<File | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [extractedText, setExtractedText] = useState('');
+  const [selectedDoc, setSelectedDoc] = useState<StoredDocument | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [bottomPanelView, setBottomPanelView] = useState<'analysis' | 'financial'>('analysis');
+
+  useEffect(() => {
+    if (!openDocument) return;
+    setSelectedDoc(openDocument);
+    setFile(null);
+    setExtractedText(openDocument.extractedText || '');
+    if (openDocument.analysis) {
+      const next: AnalysisResult = {
+        flagged: (openDocument.analysis.flagged || []).map(f => ({ ...f, context: f.context || '' })),
+        suggestions: openDocument.analysis.suggestions || [],
+        estimatedImpact: openDocument.analysis.estimatedImpact || 0,
+      };
+      setAnalysis(next);
+    } else {
+      setAnalysis(null);
+    }
+  }, [openDocument]);
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
     const f = e.dataTransfer?.files?.[0];
-    if (f) setFile(f);
+    if (f) {
+      setSelectedDoc(null);
+      setFile(f);
+    }
   };
 
   const onSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
-    if (f) setFile(f);
+    if (f) {
+      setSelectedDoc(null);
+      setFile(f);
+    }
   };
 
   const clear = () => {
     setFile(null);
     setAnalysis(null);
     setExtractedText('');
+    setSelectedDoc(null);
   };
 
   const fakeAnalyze = (name: string): AnalysisResult => {
@@ -113,7 +138,7 @@ export default function Home({ user, onLogout }: HomeProps) {
   };
 
   const handleExportSummary = () => {
-    if (!file) {
+    if (!file && !selectedDoc) {
       window.alert('Cant export empty file results');
       return;
     }
@@ -174,6 +199,52 @@ export default function Home({ user, onLogout }: HomeProps) {
     doc.save('unbias-summary.pdf');
   };
 
+  const handleSaveDocument = async () => {
+    if (!file) {
+      window.alert('Upload a PDF before saving.');
+      return;
+    }
+
+    const folders = await documentsAPI.listFolders();
+    const folderHint = folders.length
+      ? `Existing folders: ${folders.map((f) => f.name).join(', ')}`
+      : 'No folders yet. Create one now.';
+    const targetName = window.prompt(`Save to which folder? ${folderHint}`);
+
+    if (!targetName || !targetName.trim()) return;
+
+    const trimmedName = targetName.trim();
+    const existingFolder = folders.find((f) => f.name.toLowerCase() === trimmedName.toLowerCase());
+    const targetFolder: StoredFolder = existingFolder
+      ? existingFolder
+      : await documentsAPI.createFolder(trimmedName);
+
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    const newDoc: StoredDocument = {
+      id: `doc-${Date.now()}`,
+      name: file.name,
+      updatedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      size: `${sizeKb} KB`,
+      extractedText: extractedText || undefined,
+      analysis: analysis
+        ? {
+          flagged: analysis.flagged,
+          suggestions: analysis.suggestions,
+          estimatedImpact: analysis.estimatedImpact,
+        }
+        : undefined,
+    };
+
+    targetFolder.documents = [newDoc, ...targetFolder.documents];
+
+    await documentsAPI.saveDocument(targetFolder.id, newDoc);
+    window.alert(`Saved to ${targetFolder.name}.`);
+  };
+
+  const hasDocument = Boolean(file || selectedDoc);
+  const selectedName = file?.name || selectedDoc?.name || '';
+  const canAnalyze = Boolean(file);
+
   return (
     <div
       className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed text-foreground"
@@ -200,7 +271,12 @@ export default function Home({ user, onLogout }: HomeProps) {
 
             {menuOpen && (
               <div className="absolute right-0 mt-2 w-44 bg-white rounded shadow p-2 border border-gray-100">
-                <button onClick={() => { setAccountOpen(true); setMenuOpen(false); }} className="w-full text-left px-2 py-2 text-sm">Account</button>
+                <button
+                  onClick={() => { setMenuOpen(false); onOpenDocuments && onOpenDocuments(); }}
+                  className="w-full text-left px-2 py-2 text-sm"
+                >
+                  My Documents
+                </button>
                 <button
                   onClick={() => { setMenuOpen(false); onLogout && onLogout(); }}
                   className="w-full text-left px-2 py-2 text-sm text-destructive"
@@ -242,7 +318,11 @@ export default function Home({ user, onLogout }: HomeProps) {
                       >
                         Export Summary
                       </Button>
-                      <Button variant="outline" className="flex-1 w-full justify-start rounded-2xl text-base">
+                      <Button
+                        variant="outline"
+                        className="flex-1 w-full justify-start rounded-2xl text-base"
+                        onClick={handleSaveDocument}
+                      >
                         Save Document
                       </Button>
                     </div>
@@ -251,7 +331,7 @@ export default function Home({ user, onLogout }: HomeProps) {
                 <ResizableHandle withHandle className="mx-4" />
                 <ResizablePanel defaultSize={76} minSize={60}>
                   <div className="h-full rounded-3xl bg-white/95 p-6 shadow-sm border border-pink-50">
-                    {!file ? (
+                    {!hasDocument ? (
                       <div
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={onDrop}
@@ -271,19 +351,25 @@ export default function Home({ user, onLogout }: HomeProps) {
                       <div className="h-full flex flex-col gap-4">
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="text-sm font-medium">Selected file</div>
-                            <div className="text-sm text-muted-foreground">{file.name}</div>
+                            <div className="text-sm font-medium">Selected document</div>
+                            <div className="text-sm text-muted-foreground">{selectedName}</div>
                           </div>
                           <div className="flex gap-2">
                             <Button variant="ghost" onClick={clear}>Clear</Button>
-                            <Button onClick={runAnalysis} disabled={analyzing}>{analyzing ? 'Analyzing...' : 'Analyze'}</Button>
+                            {canAnalyze ? (
+                              <Button onClick={runAnalysis} disabled={analyzing}>{analyzing ? 'Analyzing...' : 'Analyze'}</Button>
+                            ) : (
+                              <span className="text-xs text-muted-foreground self-center">Saved document</span>
+                            )}
                           </div>
                         </div>
                         <div className="flex-1 overflow-auto rounded-2xl border border-gray-100 bg-white/80 p-4 text-sm text-muted-foreground whitespace-pre-wrap">
                           {extractedText ? (
                             renderHighlightedText(extractedText, analysis?.flagged.map(f => f.term) || [])
                           ) : (
-                            'Run Analyze to extract text from this PDF.'
+                            canAnalyze
+                              ? 'Run Analyze to extract text from this PDF.'
+                              : 'This saved document has no extracted text.'
                           )}
                         </div>
                       </div>
@@ -334,7 +420,7 @@ export default function Home({ user, onLogout }: HomeProps) {
                         Back to results
                       </button>
                     </div>
-                    {!file ? (
+                    {!hasDocument ? (
                       <p className="text-sm text-muted-foreground">Upload and analyze a PDF to generate salary projections.</p>
                     ) : (
                       <>
@@ -385,9 +471,6 @@ export default function Home({ user, onLogout }: HomeProps) {
           </ResizablePanelGroup>
         </div>
       </main>
-      {accountOpen && (
-        <AccountPanel onClose={() => setAccountOpen(false)} />
-      )}
     </div>
   );
 }

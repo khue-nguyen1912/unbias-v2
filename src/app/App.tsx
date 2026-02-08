@@ -5,13 +5,17 @@ import { Landing } from './components/Landing';
 const Home = lazy(() => import('./components/Home'));
 import { User } from './services/api';
 import { Toaster } from './components/ui/sonner';
+import { MyDocuments } from './components/MyDocuments';
+import { StoredDocument } from './types/documents';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [showSignup, setShowSignup] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showLanding, setShowLanding] = useState(true);
+  const [showDocuments, setShowDocuments] = useState(false);
   const [signupOrigin, setSignupOrigin] = useState<'landing' | 'login'>('landing');
+  const [selectedDocument, setSelectedDocument] = useState<StoredDocument | null>(null);
 
   
   // Check for existing session on mount
@@ -23,6 +27,8 @@ export default function App() {
     setShowLogin(false);
     setShowSignup(false);
     setShowLanding(true);
+    setShowDocuments(false);
+    setSelectedDocument(null);
   }, []);
 
   const handleLogin = (loggedInUser: User) => {
@@ -30,6 +36,8 @@ export default function App() {
     setShowLogin(false);
     setShowSignup(false);
     setShowLanding(false);
+    setShowDocuments(false);
+    setSelectedDocument(null);
   };
 
   const handleSignup = (signedUpUser: User) => {
@@ -37,6 +45,8 @@ export default function App() {
     setShowSignup(false);
     setShowLogin(false);
     setShowLanding(false);
+    setShowDocuments(false);
+    setSelectedDocument(null);
   };
 
   const handleLogout = () => {
@@ -47,6 +57,8 @@ export default function App() {
     setShowLogin(true);
     setShowSignup(false);
     setShowLanding(false);
+    setShowDocuments(false);
+    setSelectedDocument(null);
   };
 
   if (!user) {
@@ -103,11 +115,31 @@ export default function App() {
     );
   }
 
+  if (showDocuments) {
+    return (
+      <>
+        <MyDocuments
+          onBack={() => setShowDocuments(false)}
+          onOpenDocument={(doc) => {
+            setSelectedDocument(doc);
+            setShowDocuments(false);
+          }}
+        />
+        <Toaster />
+      </>
+    );
+  }
+
   // Authenticated: show the main screen (upload/analyze)
   return (
     <>
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading…</div>}>
-        <Home user={user!} onLogout={handleLogout} />
+        <Home
+          user={user!}
+          onLogout={handleLogout}
+          onOpenDocuments={() => setShowDocuments(true)}
+          openDocument={selectedDocument}
+        />
       </Suspense>
       <Toaster />
     </>

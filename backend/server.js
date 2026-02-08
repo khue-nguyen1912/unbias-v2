@@ -92,6 +92,7 @@ app.get('/', (req, res) => {
 
 // --- Auth endpoints ---
 const User = require('./models/User');
+const Folder = require('./models/Folder');
 const jwt = require('jsonwebtoken');
 
 // Optional dev fallback for auth when MongoDB is unavailable
@@ -107,6 +108,19 @@ const MOCK_USERS = {
 };
 
 const isMongoDConnected = () => mongoose.connection.readyState === 1;
+
+const requireAuth = (req, res, next) => {
+	const header = req.headers.authorization || '';
+	const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+	if (!token) return res.status(401).json({ error: 'Missing auth token' });
+	try {
+		const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+		req.userId = decoded.userId;
+		next();
+	} catch (err) {
+		return res.status(401).json({ error: 'Invalid auth token' });
+	}
+};
 
 // Signup endpoint
 app.post('/api/auth/signup', async (req, res) => {
@@ -271,6 +285,71 @@ app.post('/api/auth/login', async (req, res) => {
 // Logout endpoint (client can just discard token, but keeping for completeness)
 app.post('/api/auth/logout', (req, res) => {
 	res.json({ message: 'Logged out' });
+});
+
+// --- Folder & Document endpoints ---
+app.get('/api/folders', requireAuth, async (req, res) => {
+	try {
+		if (!isMongoDConnected()) {
+			return res.status(503).json({ error: 'Database unavailable' });
+		}
+		const folders = await Folder.find({ userId: String(req.userId) }).sort({ updatedAt: -1 }).lean();
+		return res.json({ folders });
+	} catch (err) {
+		console.error('List folders error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: 'Failed to fetch folders' });
+	}
+});
+
+app.post('/api/folders', requireAuth, async (req, res) => {
+	try {
+		if (!isMongoDConnected()) {
+			return res.status(503).json({ error: 'Database unavailable' });
+		}
+		const name = String(req.body?.name || '').trim();
+		if (!name) return res.status(400).json({ error: 'Folder name is required' });
+
+		const userId = String(req.userId);
+		const existing = await Folder.findOne({ userId, name });
+		if (existing) return res.json({ folder: existing });
+
+		const folder = await Folder.create({ userId, name, documents: [] });
+		return res.status(201).json({ folder });
+	} catch (err) {
+		console.error('Create folder error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: 'Failed to create folder' });
+	}
+});
+
+app.post('/api/folders/:folderId/documents', requireAuth, async (req, res) => {
+	try {
+		if (!isMongoDConnected()) {
+			return res.status(503).json({ error: 'Database unavailable' });
+		}
+		const { folderId } = req.params;
+		const { name, size, updatedAt, extractedText, analysis } = req.body || {};
+		if (!name || !size || !updatedAt) {
+			return res.status(400).json({ error: 'Missing document fields' });
+		}
+
+		const folder = await Folder.findOne({ _id: folderId, userId: String(req.userId) });
+		if (!folder) return res.status(404).json({ error: 'Folder not found' });
+
+		folder.documents.unshift({
+			name: String(name),
+			size: String(size),
+			updatedAt: String(updatedAt),
+			extractedText: extractedText ? String(extractedText) : undefined,
+			analysis: analysis || undefined,
+		});
+
+		await folder.save();
+		const saved = folder.documents[0];
+		return res.status(201).json({ document: saved });
+	} catch (err) {
+		console.error('Save document error', err && (err.stack || err.message || err));
+		return res.status(500).json({ error: 'Failed to save document' });
+	}
 });
 
 const start = async () => {

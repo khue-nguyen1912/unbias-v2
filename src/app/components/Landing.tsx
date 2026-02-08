@@ -91,7 +91,7 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
           </div>
 
           <div className="relative">
-            <div className="rounded-[32px] bg-white/80 p-8 shadow-[0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur-sm">
+            <div className="rounded-[32px] bg-white/55 p-8 shadow-[0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur-sm">
               <div className="space-y-5">
                 <div className="rounded-2xl p-4 text-sm">
                   <div className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
@@ -148,7 +148,7 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-8 -right-4 hidden h-20 w-40 rounded-full bg-white/90 shadow-[0_2px_6px_rgba(15,23,42,0.05)] md:block"></div>
+            <div className="absolute -bottom-8 -right-4 hidden h-20 w-40 rounded-full bg-white/55 shadow-[0_2px_6px_rgba(15,23,42,0.05)] md:block"></div>
           </div>
         </section>
 
