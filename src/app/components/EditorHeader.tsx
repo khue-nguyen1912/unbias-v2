@@ -73,10 +73,6 @@ export function EditorHeader({ user, onLogout, onSave, isSaving }: EditorHeaderP
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-pink-100" />
             <DropdownMenuItem className="cursor-pointer">
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Account Settings</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer">
               <BookOpen className="mr-2 h-4 w-4" />
               <span>My Documents</span>
             </DropdownMenuItem>

@@ -1,8 +1,10 @@
+import { FOLDER_STORAGE_KEY, StoredDocument, StoredFolder } from '../types/documents';
+
 // API Service base URL - configurable via Vite env (VITE_API_BASE_URL).
 // Default to the Node backend port used in local runs (5001).
 // To override in development, set VITE_API_BASE_URL in your .env (e.g. VITE_API_BASE_URL=http://127.0.0.1:8000)
 // import.meta.env typing is provided by Vite at build time; cast to any to avoid TS errors in this workspace
-const API_BASE_URL = ((import.meta as any)?.env?.VITE_API_BASE_URL) || 'http://localhost:5001';
+const API_BASE_URL = ((import.meta as any)?.env?.VITE_API_BASE_URL) || 'http://127.0.0.1:5000';
 
 export interface User {
   id: string;
@@ -50,6 +52,21 @@ export interface PDFAnalysis {
   biasCount: number;
   message?: string;
 }
+
+const readLocalFolders = (): StoredFolder[] => {
+  try {
+    const raw = localStorage.getItem(FOLDER_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as StoredFolder[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeLocalFolders = (folders: StoredFolder[]) => {
+  localStorage.setItem(FOLDER_STORAGE_KEY, JSON.stringify(folders));
+};
 
 // Authentication API calls
 export const authAPI = {
@@ -366,6 +383,104 @@ export const pdfAPI = {
         totalBiasedTerms: 0,
         averageImpactPerReview: 0,
       };
+    }
+  },
+};
+
+export const documentsAPI = {
+  async listFolders(): Promise<StoredFolder[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/folders`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+
+      if (!response.ok) throw new Error('Failed to fetch folders');
+      const data = await response.json();
+      const folders = Array.isArray(data.folders) ? data.folders : [];
+      return folders.map((folder: any) => ({
+        id: String(folder._id || folder.id),
+        name: String(folder.name || 'Untitled'),
+        documents: Array.isArray(folder.documents)
+          ? folder.documents.map((doc: any) => ({
+            id: String(doc._id || doc.id),
+            name: String(doc.name || 'Untitled.pdf'),
+            updatedAt: String(doc.updatedAt || ''),
+            size: String(doc.size || ''),
+            extractedText: doc.extractedText || undefined,
+            analysis: doc.analysis || undefined,
+          }))
+          : [],
+      }));
+    } catch (error) {
+      console.error('Folder list error:', error);
+      return readLocalFolders();
+    }
+  },
+
+  async createFolder(name: string): Promise<StoredFolder> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/folders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({ name }),
+      });
+
+      if (!response.ok) throw new Error('Failed to create folder');
+      const data = await response.json();
+      const folder = data.folder || {};
+      return {
+        id: String(folder._id || folder.id),
+        name: String(folder.name || name),
+        documents: Array.isArray(folder.documents) ? folder.documents : [],
+      };
+    } catch (error) {
+      console.error('Create folder error:', error);
+      const folders = readLocalFolders();
+      const next: StoredFolder = { id: `folder-${Date.now()}`, name, documents: [] };
+      writeLocalFolders([next, ...folders]);
+      return next;
+    }
+  },
+
+  async saveDocument(folderId: string, document: StoredDocument): Promise<StoredDocument> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/folders/${folderId}/documents`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify(document),
+      });
+
+      if (!response.ok) throw new Error('Failed to save document');
+      const data = await response.json();
+      const doc = data.document || {};
+      return {
+        id: String(doc._id || doc.id || document.id),
+        name: String(doc.name || document.name),
+        updatedAt: String(doc.updatedAt || document.updatedAt),
+        size: String(doc.size || document.size),
+        extractedText: doc.extractedText || document.extractedText,
+        analysis: doc.analysis || document.analysis,
+      };
+    } catch (error) {
+      console.error('Save document error:', error);
+      const folders = readLocalFolders();
+      const index = folders.findIndex((f) => f.id === folderId);
+      if (index >= 0) {
+        const updated = { ...folders[index] };
+        updated.documents = [document, ...(updated.documents || [])];
+        folders[index] = updated;
+        writeLocalFolders(folders);
+      }
+      return document;
     }
   },
 };
