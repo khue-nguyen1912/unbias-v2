@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Loader2, Sparkles } from 'lucide-react';
 import { authAPI, User } from '../services/api';
 import { toast } from 'sonner';
-import backgroundImage from './unbiasBackground.jpg';
+import backgroundImage from './unbiasBackground.png';
 
 interface SignupProps {
   onSignup: (user: User) => void;

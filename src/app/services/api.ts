@@ -62,8 +62,15 @@ export const authAPI = {
 
     if (!response.ok) {
       const text = await response.text().catch(() => 'Login failed');
-      console.error('Auth login error:', text);
-      throw new Error(text || 'Login failed');
+      let message = text || 'Login failed';
+      try {
+        const data = JSON.parse(text);
+        message = data?.error || data?.message || message;
+      } catch {
+        // Non-JSON response, keep text as-is.
+      }
+      console.error('Auth login error:', message);
+      throw new Error(message);
     }
 
     return await response.json();
@@ -78,8 +85,15 @@ export const authAPI = {
 
     if (!response.ok) {
       const text = await response.text().catch(() => 'Signup failed');
-      console.error('Auth signup error:', text);
-      throw new Error(text || 'Signup failed');
+      let message = text || 'Signup failed';
+      try {
+        const data = JSON.parse(text);
+        message = data?.error || data?.message || message;
+      } catch {
+        // Non-JSON response, keep text as-is.
+      }
+      console.error('Auth signup error:', message);
+      throw new Error(message);
     }
 
     return await response.json();

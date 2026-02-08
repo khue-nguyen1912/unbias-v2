@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Button } from './ui/button';
-import backgroundImage from './unbiasBackground.jpg';
+import backgroundImage from './unbiasBackground.png';
 import butterflyLogo from './butterflyLogo.PNG';
 
 interface LandingProps {
@@ -8,6 +9,27 @@ interface LandingProps {
 }
 
 export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
+  const [heroBlur, setHeroBlur] = useState(0);
+  const [heroOpacity, setHeroOpacity] = useState(1);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY;
+      const maxBlur = 6;
+      const start = 140;
+      const range = 900;
+      const progress = Math.min(1, Math.max(0, (y - start) / range));
+      const blur = progress * maxBlur;
+      const opacity = Math.max(0.65, 1 - progress * 0.5);
+      setHeroBlur(blur);
+      setHeroOpacity(opacity);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
     <div
       className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed text-foreground"
@@ -25,7 +47,6 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
           </div>
           <div>
             <div className="text-xl font-serif">unbias.</div>
-            <div className="text-xs text-muted-foreground">Bias detection for reviews</div>
           </div>
         </div>
 
@@ -40,10 +61,13 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
       </header>
 
       <main className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-32">
-        <section className="min-h-[70vh] grid grid-cols-1 gap-12 lg:grid-cols-[1.25fr_1fr] items-center">
+        <section
+          className="min-h-[70vh] grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1fr] items-center"
+          style={{ filter: `blur(${heroBlur}px)`, opacity: heroOpacity }}
+        >
           <div className="space-y-7">
-            <h1 className="text-4xl font-serif leading-tight md:text-5xl">
-              Embark on your equity journey with professionals.
+            <h1 className="text-4xl font-semibold leading-tight md:text-5xl">
+              Unbias women's performance reviews and compensation outcomes.
             </h1>
             <p
               className="text-base text-foreground md:text-lg"
@@ -67,11 +91,11 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
           </div>
 
           <div className="relative">
-            <div className="rounded-[32px] border border-purple-100 bg-white/80 p-8 shadow-xl backdrop-blur-sm">
+            <div className="rounded-[32px] bg-white/80 p-8 shadow-xl backdrop-blur-sm">
               <div className="space-y-5">
-                <div className="rounded-2xl border border-rose-100 p-4 text-sm">
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    feedback in critical reviews for women vs men
+                <div className="rounded-2xl p-4 text-sm">
+                  <div className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                    Feedback in reviews for women vs men
                   </div>
                   <div className="mt-3 space-y-3 text-xs">
                     <div className="flex items-center gap-3">
@@ -124,12 +148,12 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-8 -right-4 hidden h-20 w-40 rounded-full border border-purple-100 bg-white/90 shadow md:block"></div>
+            <div className="absolute -bottom-8 -right-4 hidden h-20 w-40 rounded-full bg-white/90 shadow md:block"></div>
           </div>
         </section>
 
         <section className="mt-32" id="treatment">
-          <div className="rounded-3xl border border-purple-100 bg-white/85 p-8 shadow-sm">
+          <div className="rounded-3xl bg-white/85 p-8 shadow-sm">
             <h2 className="text-2xl font-serif text-foreground">Our purpose</h2>
             <div className="mt-4 space-y-4 text-sm text-muted-foreground">
               <p>
@@ -148,7 +172,7 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
           </div>
         </section>
 
-        <section className="mt-16 rounded-3xl border border-purple-100 bg-white/80 p-8 shadow-sm" id="impact">
+        <section className="mt-16 rounded-3xl bg-white/80 p-8 shadow-sm" id="impact">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
             <div>
               <h2 className="text-2xl font-serif text-foreground">The confidence gap</h2>
@@ -171,7 +195,7 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
           </div>
         </section>
 
-        <section className="mt-16 rounded-3xl border border-purple-100 bg-white/80 px-8 py-32 shadow-sm" id="about">
+        <section className="mt-16 rounded-3xl bg-white/80 px-8 py-32 shadow-sm" id="about">
           <div className="space-y-4">
               <h2 className="text-2xl font-serif text-foreground">About unbias</h2>
               <p className="mt-3 text-sm text-muted-foreground">
