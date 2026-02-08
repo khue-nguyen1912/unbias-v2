@@ -11,7 +11,7 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
   return (
     <div
       className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed text-foreground"
-      style={{ backgroundImage: `url(${backgroundImage})` }}
+      style={{ backgroundImage: `url(${backgroundImage})`, backgroundPosition: '50% 35%' }}
     >
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-8">
@@ -77,9 +77,12 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                     <div className="flex items-center gap-3">
                       <div className="w-12 text-[10px] font-semibold uppercase text-muted-foreground">Women</div>
                       <div className="flex-1">
-                        <div className="flex h-3 overflow-hidden rounded-full bg-rose-50">
-                          <div className="h-full bg-rose-200" style={{ width: '71%' }}></div>
-                          <div className="h-full bg-rose-100" style={{ width: '23%' }}></div>
+                        <div
+                          className="flex h-3 overflow-hidden rounded-full"
+                          style={{ backgroundColor: '#DFD8EB' }}
+                        >
+                          <div className="h-full" style={{ width: '71%', backgroundColor: '#866FA6' }}></div>
+                          <div className="h-full" style={{ width: '23%', backgroundColor: '#BBAECF' }}></div>
                         </div>
                         <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
                           <span>71% negative</span>
@@ -90,9 +93,12 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                     <div className="flex items-center gap-3">
                       <div className="w-12 text-[10px] font-semibold uppercase text-muted-foreground">Men</div>
                       <div className="flex-1">
-                        <div className="flex h-3 overflow-hidden rounded-full bg-blue-100">
-                          <div className="h-full bg-blue-300" style={{ width: '2%' }}></div>
-                          <div className="h-full bg-blue-200" style={{ width: '81%' }}></div>
+                        <div
+                          className="flex h-3 overflow-hidden rounded-full"
+                          style={{ backgroundColor: '#DFD8EB' }}
+                        >
+                          <div className="h-full" style={{ width: '2%', backgroundColor: '#866FA6' }}></div>
+                          <div className="h-full" style={{ width: '81%', backgroundColor: '#BBAECF' }}></div>
                         </div>
                         <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
                           <span>2% negative</span>
@@ -103,15 +109,15 @@ export function Landing({ onLoginClick, onSignupClick }: LandingProps) {
                     <div className="flex flex-wrap items-center gap-4 text-[10px] text-muted-foreground">
                       <span className="inline-flex items-center gap-2">
                         <span className="inline-flex items-center gap-1">
-                          <span className="h-2 w-2 rounded-full bg-rose-200"></span>
-                          <span className="h-2 w-2 rounded-full bg-blue-300"></span>
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#866FA6' }}></span>
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#866FA6' }}></span>
                         </span>
                         Negative feedback
                       </span>
                       <span className="inline-flex items-center gap-2">
                         <span className="inline-flex items-center gap-1">
-                          <span className="h-2 w-2 rounded-full bg-rose-200"></span>
-                          <span className="h-2 w-2 rounded-full bg-blue-200"></span>
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#BBAECF' }}></span>
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#BBAECF' }}></span>
                         </span>
                         Constructive feedback
                       </span>

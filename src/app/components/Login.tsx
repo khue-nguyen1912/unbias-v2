@@ -43,8 +43,8 @@ export function Login({ onLogin, onSwitchToSignup, onBackToLanding }: LoginProps
 
   return (
     <div
-      className="relative min-h-screen bg-cover bg-center bg-no-repeat bg-fixed p-4 text-foreground"
-      style={{ backgroundImage: `url(${backgroundImage})` }}
+      className="relative min-h-screen bg-cover bg-center bg-no-repeat bg-fixed text-foreground"
+      style={{ backgroundImage: `url(${backgroundImage})`, backgroundPosition: '50% 35%' }}
     >
       <button
         type="button"
@@ -55,7 +55,7 @@ export function Login({ onLogin, onSwitchToSignup, onBackToLanding }: LoginProps
         Back
       </button>
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-2rem)] w-full max-w-3xl items-center justify-center">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-3xl items-center justify-center">
         <div className="w-full max-w-md" id="login-panel">
         <Card className="shadow-xl border-pink-100 backdrop-blur-sm bg-white/95">
           <CardHeader className="space-y-1 text-center pb-6">

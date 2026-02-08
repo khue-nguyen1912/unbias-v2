@@ -11,6 +11,7 @@ export default function App() {
   const [showSignup, setShowSignup] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showLanding, setShowLanding] = useState(true);
+  const [signupOrigin, setSignupOrigin] = useState<'landing' | 'login'>('landing');
 
   // Always start without a current user on app load.
   useEffect(() => {
@@ -41,9 +42,9 @@ export default function App() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
-    setShowLogin(false);
+    setShowLogin(true);
     setShowSignup(false);
-    setShowLanding(true);
+    setShowLanding(false);
   };
 
   if (!user) {
@@ -52,7 +53,12 @@ export default function App() {
         <>
           <Landing
             onLoginClick={() => { setShowLanding(false); setShowLogin(true); setShowSignup(false); }}
-            onSignupClick={() => { setShowLanding(false); setShowSignup(true); setShowLogin(false); }}
+            onSignupClick={() => {
+              setSignupOrigin('landing');
+              setShowLanding(false);
+              setShowSignup(true);
+              setShowLogin(false);
+            }}
           />
           <Toaster />
         </>
@@ -63,7 +69,21 @@ export default function App() {
     if (showSignup) {
       return (
         <>
-          <Signup onSignup={handleSignup} onSwitchToLogin={() => { setShowSignup(false); setShowLogin(true); }} />
+          <Signup
+            onSignup={handleSignup}
+            onSwitchToLogin={() => { setSignupOrigin('login'); setShowSignup(false); setShowLogin(true); }}
+            onBack={() => {
+              if (signupOrigin === 'login') {
+                setShowSignup(false);
+                setShowLogin(true);
+                setShowLanding(false);
+              } else {
+                setShowSignup(false);
+                setShowLogin(false);
+                setShowLanding(true);
+              }
+            }}
+          />
           <Toaster />
         </>
       );
@@ -73,7 +93,7 @@ export default function App() {
       <>
         <Login
           onLogin={handleLogin}
-          onSwitchToSignup={() => { setShowLogin(false); setShowSignup(true); }}
+          onSwitchToSignup={() => { setSignupOrigin('login'); setShowLogin(false); setShowSignup(true); }}
           onBackToLanding={() => { setShowLogin(false); setShowSignup(false); setShowLanding(true); }}
         />
         <Toaster />
