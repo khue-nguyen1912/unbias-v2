@@ -1,84 +1,53 @@
 # unbias
-**Detect gender bias in performance reviews, *before* it becomes financial inequality.**
 
-*unbias* is a bias detection platform that identifies gendered language in performance reviews and evaluates its measurable financial impact.
+Women get called "aggressive" or "difficult" for the same behavior that gets men called "assertive." That language ends up in performance reviews, and it quietly costs them.
 
-🔗 **Use it now:** https://aabrahamy.github.io/unbias
+## Why it matters
 
----
+Biased reviews can mean:
 
-## The Problem
-
-Women are labeled "aggressive" or "difficult" for the same leadership behaviors praised as "assertive" in men. These biased performance reviews lead to:
-
-- 5-10% lower annual raises
+- Smaller raises (about 5-10% less each year)
 - Slower promotions
 - $50,000+ in lost earnings over 10 years
-- Worse banking terms (higher interest rates, stricter loans)
+- Worse loan terms down the line, since banks treat income and job history as neutral data
 
-Banks treat this as objective data—but it started as workplace bias.
+Bias at work turns into bias in your finances, and most people never see the connection.
 
----
+## What unbias does
 
-## What unbias Does
+Upload your performance review as a PDF, and unbias will:
 
-- **Upload PDFs** - Analyze performance reviews to scan for biased language
-- **Detect bias** - AI flags gendered language like "aggressive," "emotional," "stubborn"
-- **Highlight problems** - Highlights *exactly* where bias appears in your document
-- **Calculate impact** - Demonstrates how biased feedback affects your earnings over time
-- **Download reports** - Saves analysis for HR discussions, personalized tracking, and much more
+- **Flag biased language** like "aggressive," "emotional," or "stubborn"
+- **Show you exactly where** it appears in your document
+- **Estimate the financial impact** of that feedback over time
+- **Give you a report** to bring to HR or keep for your own records
 
----
+## How to use it
 
-## Tech Stack
+1. Sign up at https://aabrahamy.github.io/unbias
+2. Upload your review (PDF)
+3. See what gets flagged and what it could cost you
+4. Download your report
 
-**Frontend:** React, TypeScript, Tailwind CSS  
-**Backend:** Node.js, Express, MongoDB  
-**AI:** NLP for bias detection, PDF processing  
-**Security:** bcrypt password hashing, JWT authentication
+## Coming soon: Chrome extension
 
----
+Bias is easiest to fix before a review is written. The extension would:
 
-## How It Works
+- Work inside Google Docs, Word Online, and similar tools
+- Highlight biased wording as you type
+- Suggest neutral, behavior-based alternatives
+- Show the estimated financial impact in a sidebar
 
-1. **Sign up** - Create a secure account at https://aabrahamy.github.io/unbias
-2. **Upload** - Submit your performance review as a PDF
-3. **Analyze** - AI will automatically scan for biased language
-4. **Review** - See flagged terms and financial impact
-5. **Download** - Save your analysis report for future use
+It's built for both people writing reviews and people receiving them.
 
----
+## Built with
 
-## Future Features
+- **Frontend:** React, TypeScript, Tailwind CSS
+- **Backend:** Node.js, Express, MongoDB
+- **AI:** NLP for bias detection, PDF processing
+- **Security:** bcrypt password hashing, JWT authentication
 
-### Chrome Extension (Planned)
-Real-time bias detection while writing performance reviews:
-- *Automatically* runs on Google Docs, Word Online, and other platforms
-- Highlights biased language *as* you type
-- Suggests neutral, behavior-based alternatives
-- Shows financial impact predictions in a sidebar
-- Easily accessible for *both* review writers and recipients
+## Links
 
----
-
-## Why This Matters
-
-**The Pipeline:**  
-Biased reviews against women → Lower raises → Less wealth → Worse credit metrics → Banking discrimination
-
-**Real Impact:**
-- Women pay ~0.5% higher mortgage rates = $30K-$50K over 30 years
-- Women get 2.1% of VC funding despite founding quality startups
-- Banks mistake discrimination for creditworthiness
-
-Women are being hurt by banking discrimination- without even *realizing* it.
-
-**Our Approach:**  
-Fix bias *before* it turns into financial data. 
-
----
-
-## Contact
-
-- **Repository:** https://github.com/aabrahamy/unbias
-- **Website:** https://aabrahamy.github.io/unbias
+- Website: https://aabrahamy.github.io/unbias
+- Repo: https://github.com/aabrahamy/unbias
