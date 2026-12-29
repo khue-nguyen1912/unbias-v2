@@ -6,6 +6,9 @@ const axios = require('axios');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
+const multer = require('multer');
+const pdfParse = require('pdf-parse');
+const upload = multer({ storage: multer.memoryStorage() });
 
 const connectDB = require('./database');
 const User = require('./models/User');
@@ -153,12 +156,24 @@ app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });
 
-// 7. Analyze Review via Gemini FastAPI Service & Persist to MongoDB
-app.post('/api/analyze', requireAuth, async (req, res) => {
+app.post('/api/analyze', requireAuth, upload.single('file'), async (req, res) => {
   try {
-    const { text, roleBand, department, subjectGender } = req.body;
+    let { text, roleBand, department, subjectGender } = req.body;
+
+    if (req.file) {
+      if (
+        req.file.mimetype === 'application/pdf' ||
+        req.file.originalname.toLowerCase().endsWith('.pdf')
+      ) {
+        const parsed = await pdfParse(req.file.buffer);
+        text = parsed.text;
+      } else {
+        text = req.file.buffer.toString('utf-8');
+      }
+    }
+
     if (!text || !text.trim()) {
-      return res.status(400).json({ error: 'text is required' });
+      return res.status(400).json({ error: 'text or readable PDF file is required' });
     }
 
     const fastApiUrl = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
@@ -185,6 +200,7 @@ app.post('/api/analyze', requireAuth, async (req, res) => {
 
     res.status(201).json({
       analysisId: saved._id,
+      originalText: text,
       ...data,
     });
   } catch (err) {
