@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card } from './ui/card';
-import { GrammarIssue } from '../services/api';
+import { API_BASE_URL, GrammarIssue } from '../services/api';
 
 interface TextEditorProps {
   value: string;
@@ -40,10 +40,6 @@ export function TextEditor({ value, onChange, issues }: TextEditorProps) {
     
     setHighlightedHTML(html);
   }, [value, issues]);
-
-  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    onChange(e.target.value);
-  };
 
   const syncScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
     const highlightDiv = document.getElementById('highlight-layer');
@@ -99,17 +95,23 @@ export function TextEditor({ value, onChange, issues }: TextEditorProps) {
                     try {
                       const form = new FormData();
                       form.append('file', selectedFile);
-                      const resp = await fetch('/api/analyze', { method: 'POST', body: form });
+
+                      const token = localStorage.getItem('token');
+                      const headers: Record<string, string> = {};
+                      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                      const resp = await fetch(`${API_BASE_URL}/api/analyze`, {
+                        method: 'POST',
+                        headers,
+                        body: form,
+                      });
                       const json = await resp.json().catch(() => ({}));
                       if (resp.ok) {
-                        // The analyze endpoint returns structured analysis with originalText
                         const extracted = (json && typeof json.originalText === 'string') ? json.originalText : '';
                         onChange(extracted);
                         if (!extracted) {
-                          // Likely a scanned PDF with no selectable text
                           alert('Upload completed but no selectable text was found in the PDF. Try a different PDF or use an OCR scan.');
                         }
-                        // Clear selected file after successful upload
                         setSelectedFile(null);
                       } else {
                         console.error('PDF parse failed', json);
