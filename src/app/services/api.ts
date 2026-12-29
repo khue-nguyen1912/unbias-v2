@@ -1,9 +1,9 @@
 import { FOLDER_STORAGE_KEY, StoredDocument, StoredFolder } from '../types/documents';
 
 // API Service base URL - configurable via Vite env (VITE_API_BASE_URL).
-// Default to the Node backend port used in local runs (5000).
+// Default to the Node backend port used in local runs (5001).
 // To override in development, set VITE_API_BASE_URL in your .env (e.g. VITE_API_BASE_URL=http://127.0.0.1:8000)
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5001';
 
 export interface User {
   id: string;
