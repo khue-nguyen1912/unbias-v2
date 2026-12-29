@@ -22,3 +22,11 @@ __pycache__/
 *.pyc
 backend/.env
 backend/.env
+
+# Environment & local artifacts
+.env
+**/.env*
+!backend/.env.example
+__pycache__/
+*.pyc
+.DS_Store
