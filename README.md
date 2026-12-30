@@ -78,5 +78,7 @@ Given **Cohort Headcount ($N$, default $25$)**, **Review Bias Prevalence ($\rho 
                                                    └──────────────────────────────────┘
 
 ### 3. Product Telemetry & Analytics Pipeline (BigQuery & Looker Studio)
-* **Event Instrumentation:** Logs user sessions, flagged-term interactions, and behavioral rewrite acceptances via a MongoDB `RewriteEvent` collection.
-* **Warehouse & BI Reporting:** Streams structured event data into **Google BigQuery** for SQL funnel analysis (user return rate, rewrite acceptance rate, and severity reduction per review) visualized in an interactive ![Unbias Two-Layer FP&A Risk Tracker](./assets/analytics.png) dashboard.
+- **Event Instrumentation:** Logs user sessions, flagged-term interactions, and behavioral rewrite acceptances via a MongoDB `RewriteEvent` collection.
+- **Warehouse & BI Reporting:** Streams structured event data into **Google BigQuery** for SQL funnel analysis (user return rate, rewrite acceptance rate, and severity reduction per review) visualized in an interactive **Looker Studio** dashboard.
+
+![Unbias Looker Studio Analytics Dashboard](./assets/analytics.jpeg)
