@@ -28,38 +28,53 @@
 All financial metrics are computed deterministically from a single **Weighted Bias Severity Score ($S$)** produced by the NLP engine (where $S = \sum \text{severity}_i \times \text{occurrences}_i$ across remaining flagged phrases).
 
 ### 1. NLP-Locked Risk Parameters
+
 | Parameter | Formula | Bounds / Notes |
 | :--- | :--- | :--- |
-| **Locked Bias Penalty ($p$)** | $p = \min(0.06,\; S \times 0.005)$ | Capped at $6.0\%$ annual merit growth drag ($0.5\%$ per severity point). |
-| **Incremental Exit Lift ($\Delta P_{\text{exit}}$)** | $\Delta P_{\text{exit}} = \min(0.35,\; S \times 0.025)$ | Capped at $+35.0\%$ incremental attrition probability ($2.5\%$ per severity point). |
-| **Promotion Delay ($D_{\text{promo}}$)** | $D_{\text{promo}} = S \times 0.12\text{ years}$ | Estimated step-up delay in years ($0.12\text{ yrs}$ per severity point). |
-| **Governance Risk Tier** | `Low` ($S=0$), `Moderate` ($1\text{–}4$), `High` ($5\text{–}8$), `Critical` ($9+$) | Triggers HRBP calibration holds or People Analytics escalation. |
+| **Locked Bias Penalty** ($p$) | $p = \min(0.06,\; S \times 0.005)$ | Capped at $6.0\%$ annual merit growth drag ($0.5\%$ per severity point). |
+| **Incremental Exit Lift** ($\Delta P_{\text{exit}}$) | $\Delta P_{\text{exit}} = \min(0.35,\; S \times 0.025)$ | Capped at $+35.0\%$ incremental attrition probability ($2.5\%$ per severity point). |
+| **Promotion Delay** ($D_{\text{promo}}$) | $D_{\text{promo}} = S \times 0.12\text{ years}$ | Estimated step-up delay in years ($0.12\text{ yrs}$ per severity point). |
+| **Governance Risk Tier** | `Low` ($S = 0$), `Moderate` ($1\text{-}4$), `High` ($5\text{-}8$), `Critical` ($9+$) | Triggers HRBP calibration holds or People Analytics escalation. |
 
 ### 2. Layer 1 — Individual Compensation Impact
-Given **Base Salary ($B$)**, **Baseline Annual Merit Growth ($g$, default $5\%$)**, **Projection Horizon ($T$, default $7\text{ years}$)**, and **Discount Rate ($r = 7\%$)**:
 
-* **Biased Growth Rate ($g_b$):**
+Given **Base Salary** ($B$), **Baseline Annual Merit Growth** ($g$, default $5\%$), **Projection Horizon** ($T$, default $7\text{ years}$), and **Discount Rate** ($r = 7\%$):
+
+- **Biased Growth Rate** ($g_b$):
+
   $$g_b = \max(0,\; g - p)$$
-* **Annual Merit Compression (Year-1 Wage Gap):**
+
+- **Annual Merit Compression (Year-1 Wage Gap):**
+
   $$\Delta W_1 = B(1 + g) - B(1 + g_b)$$
-* **Promotion Velocity Drag Cost:**
+
+- **Promotion Velocity Drag Cost:**
+
   $$C_{\text{promo}} = (B \times 0.12) \times D_{\text{promo}}$$
+
   *(Assumes a $12\%$ promotional step-up raise delayed by $D_{\text{promo}}$ years.)*
-* **Horizon Salary Trajectory & Compounded NPV Wealth Loss:**
+
+- **Horizon Salary Trajectory & Compounded NPV Wealth Loss:**
+
   $$\text{Baseline}_t = B(1 + g)^t, \qquad \text{Biased}_t = B(1 + g_b)^t$$
+
   $$\text{NPV Loss} = \sum_{t=1}^{T} \frac{\text{Baseline}_t - \text{Biased}_t}{(1 + r)^t}$$
 
 ### 3. Layer 2 — Company FP&A & Cohort Exposure
-Given **Cohort Headcount ($N$, default $25$)**, **Review Bias Prevalence ($\rho = 30\%$)**, and **Role Replacement Multiplier ($M \in \{0.5, 1.0, 1.5\}$)**:
 
-* **Expected Attrition Cost (Per Seat):**
+Given **Cohort Headcount** ($N$, default $25$), **Review Bias Prevalence** ($\rho = 30\%$), and **Role Replacement Multiplier** ($M \in \{0.5, 1.0, 1.5\}$):
+
+- **Expected Attrition Cost (Per Seat):**
+
   $$E[\text{Turnover}] = B \times M \times \Delta P_{\text{exit}}$$
-* **Cohort Annualized Bias Tax ($N$ Seats):**
-  $$\text{Exposure}_{\text{annual}} = (N \times \rho) \times \left(\Delta W_1 + E[\text{Turnover}]\right)$$
-* **Cohort Horizon Exposure ($T$ Years):**
-  $$\text{Exposure}_{\text{horizon}} = (N \times \rho) \times \left(\text{NPV Loss} + E[\text{Turnover}]\right)$$
 
----
+- **Cohort Annualized Bias Tax** ($N$ Seats):
+
+  $$\text{Exposure}_{\text{annual}} = (N \times \rho) \times \left(\Delta W_1 + E[\text{Turnover}]\right)$$
+
+- **Cohort Horizon Exposure** ($T$ Years):
+
+  $$\text{Exposure}_{\text{horizon}} = (N \times \rho) \times \left(\text{NPV Loss} + E[\text{Turnover}]\right)$$---
 
 ## System Architecture
 
